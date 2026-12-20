@@ -237,6 +237,28 @@ svg.svg-art, svg.svg-scene { display: block; width: 100%; height: auto; }
   text-overflow: ellipsis;
 }
 .home-top .starchip { margin-left: 0; }
+.launcher-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 56px;
+  padding: 0 20px 0 15px;
+  border-radius: 20px;
+  background: var(--sky-soft);
+  border: 2.5px solid var(--sky-line);
+  box-shadow: 0 5px 0 var(--sky-line);
+  font-family: var(--font-display);
+  font-size: clamp(18px, 2.4vw, 22px);
+  line-height: 1;
+  color: var(--sky-deep);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform .1s ease, box-shadow .1s ease;
+}
+.launcher-btn .lb-ico { font-size: 22px; line-height: 1; }
+.launcher-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--sky-line); }
+.launcher-btn:focus-visible { outline: 4px solid var(--orange); outline-offset: 3px; }
 .hero {
   position: relative;
   display: grid;

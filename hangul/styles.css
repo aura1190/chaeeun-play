@@ -189,6 +189,11 @@ button:focus-visible {
 }
 .home-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--carrot-deep); }
 .home-btn svg { width: 26px; height: 26px; }
+a.home-btn { text-decoration: none; }
+a.home-btn:focus-visible { outline: 4px solid var(--sky, #5BB5F5); outline-offset: 3px; }
+@media (max-width: 620px) {
+  #btnLauncher:not([hidden]) ~ .brand .brand-title { display: none; }
+}
 
 .brand {
   display: flex;

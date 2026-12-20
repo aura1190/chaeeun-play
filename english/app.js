@@ -1,5 +1,7 @@
 /* 채은이의 영어 놀이방 — 동작 로직
-   · Web Speech API: 영어(en-US) → 한국어(ko-KR) 차례 읽기, 천천히(0.7x)/보통(1.0x)
+   · 소리: 사람 목소리 MP3(audio/manifest.js → window.CE_AUDIO)를 먼저 재생하고,
+     오디오가 없는 문장만 Web Speech API(영어 en-US → 한국어 ko-KR 차례 읽기)로 폴백
+   · 속도: 천천히(오디오 0.82x)/보통(1.0x) — audio.playbackRate에 반영
    · AudioContext(있을 때만): 챈트 멜로디 반주
    · localStorage: 항목별 키로 별·읽은 동화·퀴즈 기록 저장
    · 라우팅: 해시(#home, #opposites, #quiz, #books, #book/<id>, #songs) */
@@ -78,13 +80,117 @@
     return starsFromOpposites() + lsInt(K.quizStar) + starsFromBooks() + starsFromChants();
   }
 
-  /* ───────────── 소리: Web Speech API ───────────── */
+  /* ───────────── 소리: 사람 목소리 MP3 우선 재생 + Web Speech API 폴백 ───────────── */
   const Speech = (function () {
     const synth = (typeof window !== 'undefined' && window.speechSynthesis) ? window.speechSynthesis : null;
     const Utter = (typeof window !== 'undefined' && window.SpeechSynthesisUtterance) ? window.SpeechSynthesisUtterance : null;
     let voices = [];
     let seq = 0;
 
+    /* 1) 사람 목소리 오디오 (audio/manifest.js → window.CE_AUDIO) */
+    const audioMap = (typeof window !== 'undefined' && window.CE_AUDIO) ? window.CE_AUDIO : {};
+    let audioEl = null;
+    let audioDone = null;          // 지금 재생 중인 항목이 끝났을 때 부를 콜백
+    let audioUnlocked = false;
+    const preloaded = {};
+    const preloadOrder = [];
+    const SILENT_WAV = 'data:audio/mp3;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/84TAAAAAAAAAAAAASW5mbwAAAA8AAAAGAAADAABgYGBgYGBgYGBgYGBgYGBggICAgICAgICAgICAgICAgICgoKCgoKCgoKCgoKCgoKCgwMDAwMDAwMDAwMDAwMDAwMDg4ODg4ODg4ODg4ODg4ODg4P////////////////////8AAAAATGF2YzYzLjEuAAAAAAAAAAAAAAAAJAPAAAAAAAAAAwC8YS3PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/80TEAAAAA0gAAAAATEFNRTQuMSAoYWxwaGEgMClVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FNC7/80TEUwAAA0gAAAAAMSAoYWxwaGEgMClVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FNC7/80TEpgAAA0gAAAAAMSAoYWxwaGEgMClVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FNC7/80TErAAAA0gAAAAAMSAoYWxwaGEgMClVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80TErAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80TErAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU=';
+
+    function hasOwn(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+    function audioUrl(lang, text) {
+      const l = String(lang || 'en-US');
+      const g = audioMap[l] || audioMap[l.split('-')[0]] || null;
+      if (!g) return null;
+      const key = String(text);
+      return hasOwn(g, key) ? g[key] : null;
+    }
+    function hasAudio() {
+      for (const k in audioMap) { if (hasOwn(audioMap, k)) return true; }
+      return false;
+    }
+    function getAudioEl() {
+      if (audioEl) return audioEl;
+      if (typeof Audio === 'undefined') return null;
+      try {
+        audioEl = new Audio();
+        audioEl.preload = 'auto';
+        audioEl.setAttribute('playsinline', '');
+      } catch (e) { audioEl = null; }
+      return audioEl;
+    }
+    /* iOS Safari/PWA는 사용자 터치 밖에서 play()를 막는다. 첫 터치에서 공용 <audio>를
+       무음으로 한 번 재생해 두면 같은 요소는 이후 타이머 속 재생(퀴즈 자동 읽기 등)도 허용된다. */
+    function unlockAudio() {
+      if (audioUnlocked || audioDone) return;
+      const el = getAudioEl();
+      if (!el) return;
+      try {
+        el.muted = true;
+        el.src = SILENT_WAV;
+        const p = el.play();
+        if (p && typeof p.then === 'function') {
+          p.then(function () { audioUnlocked = true; }).catch(function () {});
+        } else {
+          audioUnlocked = true;
+        }
+      } catch (e) {}
+      setTimeout(function () { if (el && !audioDone) { try { el.pause(); } catch (e) {} } }, 140);
+    }
+    function preload(url) {
+      if (!url || preloaded[url] || typeof Audio === 'undefined') return;
+      try {
+        const a = new Audio();
+        a.preload = 'auto';
+        a.src = url;
+        preloaded[url] = a;
+        preloadOrder.push(url);
+        while (preloadOrder.length > 6) { delete preloaded[preloadOrder.shift()]; }
+      } catch (e) {}
+    }
+    function stopAudio() {
+      const el = audioEl;
+      const d = audioDone;
+      audioDone = null;
+      if (el) {
+        try { el.onended = null; el.onerror = null; el.onloadedmetadata = null; } catch (e) {}
+        try { el.pause(); } catch (e) {}
+        try { el.currentTime = 0; } catch (e) {}
+      }
+      if (d) { try { d(); } catch (e) {} }
+    }
+    function audioRate(r) {
+      if (r == null) return 1;
+      if (r <= 0.8) return 0.82;     // 천천히
+      if (r < 0.985) return 0.95;    // 살짝 천천히(한국어 뜻 등)
+      return 1;
+    }
+    function playAudioItem(url, rateValue, done, onFail) {
+      const el = getAudioEl();
+      if (!el) { onFail(); return; }
+      let settled = false;
+      const myDone = function () { finish(true); };
+      const finish = function (ok) {
+        if (settled) return;
+        settled = true;
+        if (audioDone === myDone) audioDone = null;
+        try { el.onended = null; el.onerror = null; el.onloadedmetadata = null; } catch (e) {}
+        if (ok) { try { done(); } catch (e) {} }
+        else { try { onFail(); } catch (e) {} }
+      };
+      audioDone = myDone;
+      try {
+        el.muted = false;
+        el.src = url;
+        el.playbackRate = rateValue;
+        el.onloadedmetadata = function () { try { el.playbackRate = rateValue; } catch (e) {} };
+        el.onended = function () { finish(true); };
+        el.onerror = function () { finish(false); };
+        const p = el.play();
+        if (p && typeof p.catch === 'function') p.catch(function () { finish(false); });
+      } catch (e) { finish(false); }
+    }
+
+    /* 2) Web Speech API (오디오 파일이 없을 때의 폴백) */
     function loadVoices() {
       if (!synth) return;
       try { voices = synth.getVoices() || []; } catch (e) { voices = []; }
@@ -110,10 +216,39 @@
       return v || null;
     }
 
-    function supported() { return !!(synth && Utter); }
+    function supported() { return !!(synth && Utter) || hasAudio(); }
     function stop() {
       seq++;
+      stopAudio();
       if (synth) { try { synth.cancel(); } catch (e) {} }
+    }
+
+    function speakSynthItem(it, done) {
+      let finished = false;
+      const advance = function () {
+        if (finished) return;
+        finished = true;
+        try { done(); } catch (e) {}
+      };
+      let u;
+      try {
+        u = new Utter(it.text);
+        u.lang = it.lang || 'en-US';
+        const v = pickVoice(u.lang);
+        if (v) u.voice = v;
+        u.rate = it.rate != null ? it.rate : 1;
+        u.pitch = it.pitch != null ? it.pitch : 1;
+        u.onend = advance;
+        u.onerror = advance;
+      } catch (e) { advance(); return; }
+      // iOS 계열은 cancel 직후 곧바로 speak하면 첫 문장을 건너뛰는 경우가 있어 아주 짧게 쉰다
+      setTimeout(function () {
+        if (finished) return;
+        try { synth.speak(u); } catch (e) { advance(); }
+      }, 60);
+      // onend가 오지 않는 기기 대비 넉넉한 안전 타이머
+      const est = (Math.max(1, it.text.length) * 130 + 1500) / (u.rate || 1);
+      setTimeout(advance, est + 80);
     }
 
     /* items: [{ text, lang, rate, pitch, gap }]
@@ -122,10 +257,15 @@
       hooks = hooks || {};
       return new Promise(function (resolve) {
         if (!items || !items.length) { resolve(); return; }
+        const my = ++seq;
+        stopAudio();
+        if (synth) { try { synth.cancel(); } catch (e) {} }
+
         if (!supported()) {
-          // 음성 엔진이 없는 곳에서도 화면 진행이 흐르도록 추정 시간으로 진행
+          // 음성 엔진도 오디오도 없는 곳에서도 화면 진행이 흐르도록 추정 시간으로 진행
           let i = 0;
           const step = function () {
+            if (my !== seq) { resolve(); return; }
             if (i >= items.length) { if (hooks.onEnd) hooks.onEnd(); resolve(); return; }
             if (hooks.onStartLine) hooks.onStartLine(i);
             const est = Math.max(650, items[i].text.length * 65);
@@ -135,45 +275,50 @@
           step();
           return;
         }
-        const my = ++seq;
-        try { synth.cancel(); } catch (e) {}
-        // iOS 계열은 cancel 직후 곧바로 speak하면 첫 문장을 건너뛰는 경우가 있어 아주 짧게 쉰다
-        const startDelay = 60;
+
         let i = 0;
         const next = function () {
           if (my !== seq) { resolve(); return; }
           if (i >= items.length) { if (hooks.onEnd) hooks.onEnd(); resolve(); return; }
           const it = items[i];
           if (hooks.onStartLine) hooks.onStartLine(i);
-          let done = false;
+          // 다음 항목 오디오를 미리 받아 둔다
+          const nx = items[i + 1];
+          if (nx) { const nu = audioUrl(nx.lang, nx.text); if (nu) preload(nu); }
           const advance = function () {
             if (my !== seq) { resolve(); return; }
-            if (done) return;
-            done = true;
             i++;
-            setTimeout(next, it.gap != null ? it.gap : 240);
+            setTimeout(function () {
+              if (my !== seq) { resolve(); return; }
+              next();
+            }, it.gap != null ? it.gap : 240);
           };
-          let u;
-          try {
-            u = new Utter(it.text);
-            u.lang = it.lang || 'en-US';
-            const v = pickVoice(u.lang);
-            if (v) u.voice = v;
-            u.rate = it.rate != null ? it.rate : 1;
-            u.pitch = it.pitch != null ? it.pitch : 1;
-            u.onend = advance;
-            u.onerror = advance;
-            synth.speak(u);
-          } catch (e) { advance(); return; }
-          // onend가 오지 않는 기기 대비 넉넉한 안전 타이머
-          const est = (Math.max(1, it.text.length) * 130 + 1500) / (u.rate || 1);
-          setTimeout(advance, est);
+          const url = audioUrl(it.lang, it.text);
+          if (url) {
+            playAudioItem(url, audioRate(it.rate), advance, function () {
+              // 오디오를 못 읽으면 기존 Web Speech로 넘어간다
+              if (my !== seq) { resolve(); return; }
+              if (synth && Utter) speakSynthItem(it, advance);
+              else advance();
+            });
+          } else if (synth && Utter) {
+            speakSynthItem(it, advance);
+          } else {
+            setTimeout(advance, Math.max(650, it.text.length * 65));
+          }
         };
-        setTimeout(next, startDelay);
+        next();
       });
     }
 
-    return { supported: supported, stop: stop, speakSeq: speakSeq, pickVoice: pickVoice };
+    if (typeof document !== 'undefined' && document.addEventListener) {
+      const unlockOnce = function () { unlockAudio(); };
+      document.addEventListener('pointerdown', unlockOnce, { passive: true });
+      document.addEventListener('touchend', unlockOnce, { passive: true });
+      document.addEventListener('click', unlockOnce, true);
+    }
+
+    return { supported: supported, stop: stop, speakSeq: speakSeq, pickVoice: pickVoice, hasAudio: hasAudio, audioUrl: audioUrl };
   })();
 
   function speakWordSeq(word) {
@@ -388,7 +533,7 @@
     if (!v) return;
     v.innerHTML =
       '<div class="home-top">' +
-        '<span class="home-brand">🥕 채은이의 영어 놀이방</span>' +
+        '<a class="launcher-btn" href="../" aria-label="전체 놀이방으로 돌아가기"><span class="lb-ico" aria-hidden="true">🏠</span> 전체 놀이방</a>' +
         '<div class="starchip" aria-label="모은 별 ' + totalStars() + '개">' + STAR_GLYPH + '<b>' + totalStars() + '</b></div>' +
       '</div>' +
       '<div class="hero">' +

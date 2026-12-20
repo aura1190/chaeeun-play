@@ -306,6 +306,7 @@
     state.screen = name;
     $$('.screen').forEach(function (s) { s.hidden = (s.id !== 'scr-' + name); });
     var hb = $('#btnHome'); if (hb) hb.hidden = (name === 'home');
+    var lb = $('#btnLauncher'); if (lb) lb.hidden = (name !== 'home');
     document.body.classList.toggle('in-activity', name !== 'home');
     try { window.scrollTo(0, 0); } catch (e) { /* 무시 */ }
     if (name === 'home') { refreshStars(); }
