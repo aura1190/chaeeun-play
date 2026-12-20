@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>layout test</title>
+<style>
+  body { margin: 0; background: #2b2b33; font-family: sans-serif; }
+  .row { display: flex; gap: 20px; padding: 14px; align-items: flex-start; }
+  .lbl { color: #fff; font-size: 13px; padding: 4px 2px; }
+  iframe { border: 3px solid #111; display: block; background: #fff; }
+</style>
+</head>
+<body>
+  <div class="row">
+    <div><div class="lbl">phone 390x844 · launcher</div><iframe width="390" height="844" src="./"></iframe></div>
+    <div><div class="lbl">phone 390x844 · english</div><iframe width="390" height="844" src="./english/"></iframe></div>
+    <div><div class="lbl">phone 390x844 · hangul</div><iframe width="390" height="844" src="./hangul/"></iframe></div>
+  </div>
+  <div class="row">
+    <div><div class="lbl">tablet 1180x820 · english</div><iframe width="1180" height="820" src="./english/"></iframe></div>
+    <div><div class="lbl">tablet 1180x820 · hangul</div><iframe width="1180" height="820" src="./hangul/"></iframe></div>
+  </div>
+</body>
+</html>
