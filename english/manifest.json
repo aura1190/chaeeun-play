@@ -1,0 +1,32 @@
+{
+  "name": "채은이의 영어 놀이방",
+  "short_name": "영어놀이방",
+  "description": "반대말 짝꿍, 듣기 퀴즈, 영어 그림책방, 영어 챈트로 노는 영어 놀이방",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFF3DE",
+  "theme_color": "#FFF3DE",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

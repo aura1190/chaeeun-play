@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFF5E0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="채은이 놀이방" />
+  <meta name="application-name" content="채은이 놀이방" />
+  <title>채은이 놀이방</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="hangul/icon-192.png" />
+  <link rel="apple-touch-icon" href="hangul/apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" />
+  <style>
+    :root {
+      --oat: #FFF5E0;
+      --oat-deep: #FBE7C8;
+      --ink: #3A1B05;
+      --ink-soft: #7A5A3C;
+      --pink: #FFD6E2;
+      --pink-deep: #FF9DB9;
+      --mint: #C4EBD3;
+      --mint-deep: #8FD3A8;
+      --card: #FFFFFF;
+      --display: Jua, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      --body: "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: var(--body);
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(255, 157, 185, .28), transparent 34%),
+        radial-gradient(circle at 88% 14%, rgba(143, 211, 168, .30), transparent 36%),
+        radial-gradient(circle at 50% 108%, rgba(255, 211, 78, .22), transparent 42%),
+        linear-gradient(180deg, #FFF9EE 0%, var(--oat) 55%, var(--oat-deep) 100%);
+      background-attachment: fixed;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: calc(22px + env(safe-area-inset-top)) 18px calc(26px + env(safe-area-inset-bottom));
+    }
+    .wrap {
+      width: 100%;
+      max-width: 940px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(18px, 3.2vw, 30px);
+    }
+    .hero { text-align: center; padding: 6px 4px 0; }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 16px 8px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      box-shadow: 0 4px 0 rgba(160, 118, 66, .14), 0 10px 22px rgba(120, 84, 40, .08);
+      font-family: var(--display);
+      font-size: clamp(13px, 2.4vw, 16px);
+      color: #B84A12;
+      letter-spacing: .01em;
+    }
+    .hero h1 {
+      margin: 14px 0 8px;
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: clamp(30px, 6.4vw, 52px);
+      line-height: 1.14;
+      letter-spacing: -.01em;
+    }
+    .hero p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: clamp(14px, 2.2vw, 18px);
+      font-weight: 500;
+      word-break: keep-all;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: clamp(14px, 2.6vw, 22px);
+    }
+    @media (min-width: 700px) {
+      .cards { grid-template-columns: 1fr 1fr; }
+    }
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+      padding: clamp(22px, 4vw, 34px) clamp(18px, 3vw, 28px) clamp(20px, 3.4vw, 28px);
+      border-radius: clamp(28px, 4.4vw, 38px);
+      text-decoration: none;
+      color: var(--ink);
+      background: var(--card);
+      border: 3px solid rgba(255, 255, 255, .9);
+      box-shadow: 0 8px 0 rgba(160, 118, 66, .16), 0 18px 34px rgba(120, 84, 40, .12);
+      transition: transform .16s ease, box-shadow .16s ease;
+      overflow: hidden;
+      min-height: clamp(260px, 44vh, 360px);
+      justify-content: center;
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+    .card.hangul::before {
+      background:
+        radial-gradient(circle at 82% 12%, rgba(255, 211, 78, .35), transparent 34%),
+        linear-gradient(160deg, #FFE3EC 0%, #FFD6E2 48%, #FFF1DC 100%);
+    }
+    .card.english::before {
+      background:
+        radial-gradient(circle at 18% 12%, rgba(255, 211, 78, .30), transparent 32%),
+        linear-gradient(160deg, #D6F3E1 0%, var(--mint) 48%, #FFF3DE 100%);
+    }
+    .card > * { position: relative; z-index: 1; }
+    .card:active { transform: translateY(4px) scale(.99); box-shadow: 0 4px 0 rgba(160, 118, 66, .16), 0 10px 20px rgba(120, 84, 40, .10); }
+    @media (hover: hover) {
+      .card:hover { transform: translateY(-3px); box-shadow: 0 11px 0 rgba(160, 118, 66, .16), 0 24px 40px rgba(120, 84, 40, .14); }
+    }
+    .card:focus-visible { outline: 4px solid #F2842B; outline-offset: 4px; }
+    .card-art {
+      width: clamp(96px, 15vw, 132px);
+      height: clamp(96px, 15vw, 132px);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .82);
+      display: grid;
+      place-items: center;
+      font-size: clamp(52px, 8.4vw, 70px);
+      line-height: 1;
+      box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .9), 0 6px 16px rgba(120, 84, 40, .10);
+      flex: none;
+    }
+    .card-tag {
+      display: inline-block;
+      padding: 4px 12px 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .72);
+      font-family: var(--display);
+      font-size: clamp(12px, 1.8vw, 14px);
+      color: var(--ink-soft);
+    }
+    .card h2 {
+      margin: 0;
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: clamp(24px, 4vw, 32px);
+      line-height: 1.15;
+      word-break: keep-all;
+    }
+    .card p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: clamp(13px, 1.9vw, 16px);
+      font-weight: 500;
+      line-height: 1.5;
+      word-break: keep-all;
+    }
+    .card-go {
+      margin-top: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 11px 22px 12px;
+      border-radius: 999px;
+      font-family: var(--display);
+      font-size: clamp(16px, 2.4vw, 19px);
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, .14);
+    }
+    .card.hangul .card-go { background: #F2842B; box-shadow: 0 4px 0 #C65F12; }
+    .card.english .card-go { background: #3E9B5A; box-shadow: 0 4px 0 #2A7442; }
+    .tip {
+      text-align: center;
+      margin: 2px auto 0;
+      max-width: 640px;
+      color: var(--ink-soft);
+      font-size: clamp(12px, 1.8vw, 14px);
+      line-height: 1.65;
+      word-break: keep-all;
+    }
+    .tip b { font-weight: 700; color: var(--ink); }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <span class="hero-badge">🐰 채은이의 놀이방</span>
+      <h1>안녕, 채은아!<br />오늘은 어디에서 놀까?</h1>
+      <p>한글도 배우고, 영어도 놀고, 신나게 놀아 보자!</p>
+    </header>
+
+    <section class="cards" aria-label="놀이터 고르기">
+      <a class="card hangul" href="./hangul/">
+        <span class="card-art" aria-hidden="true">🐰</span>
+        <span class="card-tag">한글 · 두뇌 · 미로 · 그림</span>
+        <h2>한글·두뇌 놀이터</h2>
+        <p>토토와 함께 낱말 카드, 소리 퀴즈, 워크북, 미로 찾기, 보드게임, 그림 그리기</p>
+        <span class="card-go">놀러 가기 →</span>
+      </a>
+
+      <a class="card english" href="./english/">
+        <span class="card-art" aria-hidden="true">🥕</span>
+        <span class="card-tag">반대말 · 퀴즈 · 그림책 · 챈트</span>
+        <h2>영어 놀이방</h2>
+        <p>반대말 짝꿍, 듣기 퀴즈, 영어 그림책방, 신나는 영어 챈트</p>
+        <span class="card-go">놀러 가기 →</span>
+      </a>
+    </section>
+
+    <p class="tip">
+      아이패드 <b>사파리</b>에서는 공유 버튼 → <b>홈 화면에 추가</b>,<br />
+      안드로이드 <b>크롬</b>에서는 메뉴 → <b>홈 화면에 추가 / 앱 설치</b>를 누르면 앱처럼 열려요.
+    </p>
+  </main>
+</body>
+</html>

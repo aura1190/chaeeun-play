@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFF5E0" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#241E35" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="채은 한글놀이터" />
+  <meta name="application-name" content="채은 한글놀이터" />
+  <title>채은이의 한글·두뇌 놀이터</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <button id="btnHome" class="home-btn" hidden aria-label="놀이터 홈으로 돌아가기">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5" fill="none" stroke="#3A1B05" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10.5V19a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 18 19v-8.5" fill="none" stroke="#3A1B05" stroke-width="2.6" stroke-linecap="round"/><path d="M10 20.5v-5h4v5" fill="#3A1B05"/></svg>
+      홈
+    </button>
+    <div class="brand">
+      <span class="brand-rabbit" id="brandRabbit"></span>
+      <span class="brand-title">채은이의 한글·두뇌 놀이터</span>
+    </div>
+    <div class="top-actions">
+      <div class="star-pill" id="starPill" title="모은 별"><span id="starPillIco"></span><b id="starTotal">0</b></div>
+      <button id="btnSound" class="sound-btn" aria-label="소리 켜기와 끄기">🔊</button>
+    </div>
+  </header>
+
+  <main class="wrap" id="app">
+    <!-- ================= 홈 ================= -->
+    <section class="screen home-screen" id="scr-home">
+      <div class="hero">
+        <div class="hero-copy">
+          <span class="hero-hi">안녕, 채은아!</span>
+          <h1 class="hero-title">토토와 함께<br />놀이터에서 놀자!</h1>
+          <p class="hero-sub">한글 · 두뇌 · 미로 · 보드게임 · 그림 그리기</p>
+          <div class="hero-stars"><span id="heroStarIco"></span><span>내 별</span><b id="heroStars">0</b><span>개</span></div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <span class="hero-sun" id="heroSun"></span>
+          <svg viewBox="0 0 220 240" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="86" cy="62" rx="17" ry="44" fill="#fff" stroke="#E6D6C2" stroke-width="3" transform="rotate(-8 86 62)"/>
+            <ellipse cx="134" cy="62" rx="17" ry="44" fill="#fff" stroke="#E6D6C2" stroke-width="3" transform="rotate(8 134 62)"/>
+            <ellipse cx="86" cy="66" rx="8" ry="28" fill="#FFB7CB" transform="rotate(-8 86 66)"/>
+            <ellipse cx="134" cy="66" rx="8" ry="28" fill="#FFB7CB" transform="rotate(8 134 66)"/>
+            <ellipse cx="110" cy="180" rx="52" ry="46" fill="#fff" stroke="#E6D6C2" stroke-width="3"/>
+            <ellipse cx="110" cy="190" rx="30" ry="28" fill="#FFF1E2"/>
+            <ellipse cx="84" cy="220" rx="20" ry="10" fill="#fff" stroke="#E6D6C2" stroke-width="3"/>
+            <ellipse cx="138" cy="220" rx="20" ry="10" fill="#fff" stroke="#E6D6C2" stroke-width="3"/>
+            <ellipse cx="110" cy="122" rx="54" ry="46" fill="#fff" stroke="#E6D6C2" stroke-width="3"/>
+            <circle cx="90" cy="118" r="6" fill="#4A3A2A"/><circle cx="130" cy="118" r="6" fill="#4A3A2A"/>
+            <circle cx="92" cy="116" r="2" fill="#fff"/><circle cx="132" cy="116" r="2" fill="#fff"/>
+            <ellipse cx="75" cy="134" rx="9" ry="6" fill="#FFC2D1"/><ellipse cx="145" cy="134" rx="9" ry="6" fill="#FFC2D1"/>
+            <ellipse cx="110" cy="130" rx="6" ry="4.5" fill="#FF8FAB"/>
+            <path d="M110 135 v5 M110 140 q-6 6 -12 2 M110 140 q6 6 12 2" stroke="#4A3A2A" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <ellipse cx="182" cy="152" rx="15" ry="27" fill="#fff" stroke="#E6D6C2" stroke-width="3" transform="rotate(35 182 152)"/>
+            <ellipse cx="40" cy="176" rx="14" ry="23" fill="#fff" stroke="#E6D6C2" stroke-width="3" transform="rotate(-30 40 176)"/>
+            <path d="M14 196 q26 4 30 30 q-28 2 -30 -30z" fill="#FF9A3D"/>
+            <path d="M22 190 q-10 -10 -2 -20 q8 6 2 20 M30 190 q2 -14 14 -14 q0 10 -14 14" fill="#4EA867"/>
+            <ellipse cx="62" cy="60" rx="4" ry="5" fill="#FFD34E" opacity=".9"/>
+            <ellipse cx="158" cy="36" rx="3.4" ry="4.4" fill="#FF9DB9" opacity=".9"/>
+          </svg>
+        </div>
+        <div class="hero-hills" aria-hidden="true">
+          <svg viewBox="0 0 400 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0 60 Q70 14 150 40 T300 34 T400 48 V60 Z" fill="#BFE7CD"/>
+            <path d="M0 60 Q100 34 200 50 T400 42 V60 Z" fill="#8FD3A8" opacity=".85"/>
+            <circle cx="52" cy="46" r="4" fill="#FF9DB9"/><circle cx="332" cy="40" r="4" fill="#FFD34E"/><circle cx="288" cy="48" r="3" fill="#FFF"/>
+          </svg>
+        </div>
+      </div>
+
+      <h2 class="sec-title">오늘은 뭐 하고 놀까?</h2>
+      <div class="card-grid" id="homeCards"></div>
+
+      <p class="home-tip">모은 별은 이 기기에 차곡차곡 저장돼요.<br />소리는 오른쪽 위 🔊 버튼으로 켜고 끌 수 있어요.</p>
+    </section>
+
+    <!-- ================= 04 한글 놀이터 ================= -->
+    <section class="screen" id="scr-hangul" hidden>
+      <div class="act-head">
+        <span class="act-num">04</span>
+        <h2 class="act-title">한글 놀이터</h2>
+        <p class="act-desc">낱말 카드로 듣고, 따라 쓰고, 소리 퀴즈로 찾아봐요!</p>
+      </div>
+      <div class="seg" id="hangulSeg" role="tablist" aria-label="한글 놀이 방법"></div>
+      <div id="hangulBody"></div>
+      <button class="home-bottom" data-home>🏠 놀이터로 돌아가기</button>
+    </section>
+
+    <!-- ================= 05 두뇌 놀이터 ================= -->
+    <section class="screen" id="scr-brain" hidden>
+      <div class="act-head">
+        <span class="act-num">05</span>
+        <h2 class="act-title">두뇌 놀이터</h2>
+        <p class="act-desc">그림자 짝짓기 · 틀린 그림 찾기 · 생각 톡톡!</p>
+      </div>
+      <div class="seg" id="brainSeg" role="tablist" aria-label="두뇌 놀이 방법"></div>
+      <div id="brainLevels" class="chips"></div>
+      <div id="brainBody"></div>
+      <button class="home-bottom" data-home>🏠 놀이터로 돌아가기</button>
+    </section>
+
+    <!-- ================= 06 한글 놀이 워크북 ================= -->
+    <section class="screen" id="scr-workbook" hidden>
+      <div class="act-head">
+        <span class="act-num">06</span>
+        <h2 class="act-title">한글 놀이 워크북</h2>
+        <p class="act-desc">빈칸 낱말 · 도안 색칠 · 자모 잇기 · 그림 소리!</p>
+      </div>
+      <div class="seg" id="workbookSeg" role="tablist" aria-label="워크북 놀이 방법"></div>
+      <div id="workbookBody"></div>
+      <button class="home-bottom" data-home>🏠 놀이터로 돌아가기</button>
+    </section>
+
+    <!-- ================= 07 미로 찾기 ================= -->
+    <section class="screen" id="scr-maze" hidden>
+      <div class="act-head">
+        <span class="act-num">07</span>
+        <h2 class="act-title">미로 찾기</h2>
+        <p class="act-desc">토토가 당근을 찾아갈 수 있게 길을 그어 줘!</p>
+      </div>
+      <div id="mazeBody"></div>
+      <button class="home-bottom" data-home>🏠 놀이터로 돌아가기</button>
+    </section>
+
+    <!-- ================= 08 뒤집기 보드게임 ================= -->
+    <section class="screen" id="scr-board" hidden>
+      <div class="act-head">
+        <span class="act-num">08</span>
+        <h2 class="act-title">뒤집기 보드게임</h2>
+        <p class="act-desc">같은 그림 두 장을 찾아 짝을 지어요!</p>
+      </div>
+      <div id="boardBody"></div>
+      <button class="home-bottom" data-home>🏠 놀이터로 돌아가기</button>
+    </section>
+
+    <!-- ================= 09 그림 스케치북 ================= -->
+    <section class="screen" id="scr-sketch" hidden>
+      <div class="act-head">
+        <span class="act-num">09</span>
+        <h2 class="act-title">그림 스케치북</h2>
+        <p class="act-desc">크레용 12색으로 마음껏 그려 봐!</p>
+      </div>
+      <div id="sketchBody"></div>
+      <button class="home-bottom" data-home>🏠 놀이터로 돌아가기</button>
+    </section>
+  </main>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="fx" aria-hidden="true"></div>
+
+  <script src="icons.js"></script>
+  <script src="app.js"></script>
+  <script src="workbook.js"></script>
+  <script src="games.js"></script>
+</body>
+</html>
