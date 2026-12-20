@@ -239,13 +239,78 @@
     try { window.speechSynthesis.addEventListener('voiceschanged', loadVoices); }
     catch (e) { try { window.speechSynthesis.onvoiceschanged = loadVoices; } catch (e2) { /* 무시 */ } }
   }
+  // ---------- 말하기: 사람 목소리 MP3 우선 재생 + Web Speech API 폴백 ----------
+  var AUDIO_MAP = (typeof window !== 'undefined' && window.CE_AUDIO) ? window.CE_AUDIO : {};
+  var silentMp3 = 'data:audio/mp3;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/84TAAAAAAAAAAAAASW5mbwAAAA8AAAAGAAADAABgYGBgYGBgYGBgYGBgYGBggICAgICAgICAgICAgICAgICgoKCgoKCgoKCgoKCgoKCgwMDAwMDAwMDAwMDAwMDAwMDg4ODg4ODg4ODg4ODg4ODg4P////////////////////8AAAAATGF2YzYzLjEuAAAAAAAAAAAAAAAAJAPAAAAAAAAAAwC8YS3PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/80TEAAAAA0gAAAAATEFNRTQuMSAoYWxwaGEgMClVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FNC7/80TEUwAAA0gAAAAAMSAoYWxwaGEgMClVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FNC7/80TEpgAAA0gAAAAAMSAoYWxwaGEgMClVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FNC7/80TErAAAA0gAAAAAMSAoYWxwaGEgMClVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80TErAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80TErAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU=';
+  var audioEl = null;
+  var audioSeq = 0;
+  var audioUnlocked = false;
+
+  function audioUrlFor(text) {
+    var g = AUDIO_MAP['ko-KR'] || null;
+    if (!g) return null;
+    var k = String(text);
+    return Object.prototype.hasOwnProperty.call(g, k) ? g[k] : null;
+  }
+  function getAudioEl() {
+    if (audioEl) return audioEl;
+    if (typeof Audio === 'undefined') return null;
+    try {
+      audioEl = new Audio();
+      audioEl.preload = 'auto';
+      audioEl.setAttribute('playsinline', '');
+    } catch (e) { audioEl = null; }
+    return audioEl;
+  }
+  /* iOS Safari/PWA는 사용자 터치 밖에서 play()를 막는다. 첫 터치에서 공용 <audio>를
+     무음으로 한 번 재생해 두면 같은 요소는 이후 타이머 속 재생도 허용된다. */
+  function unlockHangulAudio() {
+    if (audioUnlocked) return;
+    var el = getAudioEl(); if (!el) return;
+    try { if (!el.paused) return; } catch (e) {}
+    try {
+      el.muted = true;
+      el.src = silentMp3;
+      var p = el.play();
+      if (p && typeof p.then === 'function') {
+        p.then(function () { audioUnlocked = true; }).catch(function () {});
+      } else {
+        audioUnlocked = true;
+      }
+    } catch (e) {}
+    setTimeout(function () {
+      if (!el) return;
+      try { if (!el.paused && String(el.src || '').indexOf('data:') === 0) el.pause(); } catch (e) {}
+    }, 140);
+  }
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('pointerdown', unlockHangulAudio, { passive: true });
+    document.addEventListener('touchend', unlockHangulAudio, { passive: true });
+    document.addEventListener('click', unlockHangulAudio, true);
+  }
+  function audioRateFor(r) {
+    if (r == null || isNaN(r)) return 0.95;
+    if (r <= 0.72) return 0.8;    // 낱말 듣기(아주 천천히)
+    if (r <= 0.85) return 0.9;    // 살짝 천천히
+    if (r <= 0.9) return 0.95;
+    return 1;
+  }
+  function stopAudioSpeech() {
+    audioSeq++;
+    if (audioEl) {
+      try { audioEl.onloadedmetadata = null; audioEl.onerror = null; } catch (e) {}
+      try { audioEl.pause(); } catch (e) {}
+      try { audioEl.currentTime = 0; } catch (e) {}
+    }
+  }
   function stopSpeak() {
+    stopAudioSpeech();
     if (!HAS_SPEECH) return;
     try { window.speechSynthesis.cancel(); } catch (e) { /* 무시 */ }
   }
-  function speak(text, opts) {
+  function synthSpeak(text, opts) {
     opts = opts || {};
-    if (!state.sound || !text || !HAS_SPEECH) return false;
+    if (!state.sound || !HAS_SPEECH) return false;
     try {
       window.speechSynthesis.cancel();
       var u = new window.SpeechSynthesisUtterance(String(text));
@@ -260,6 +325,40 @@
       window.speechSynthesis.speak(u);
       return true;
     } catch (e) { return false; }
+  }
+  function speak(text, opts) {
+    opts = opts || {};
+    if (!state.sound || !text) return false;
+    var s = String(text);
+    var url = audioUrlFor(s);
+    var el = url ? getAudioEl() : null;
+    if (el) {
+      if (HAS_SPEECH) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+      var my = ++audioSeq;
+      var rateValue = audioRateFor(opts.rate);
+      var fallback = function () { if (my === audioSeq) synthSpeak(s, opts); };
+      try {
+        el.muted = false;
+        el.src = url;
+        el.playbackRate = rateValue;
+        el.onloadedmetadata = function () { try { el.playbackRate = rateValue; } catch (e) {} };
+        el.onerror = function () { fallback(); };
+        var p = el.play();
+        if (p && typeof p.catch === 'function') p.catch(function () { fallback(); });
+        return true;
+      } catch (e) { /* 아래 Web Speech로 폴백 */ }
+    }
+    stopAudioSpeech();
+    return synthSpeak(s, opts);
+  }
+  function speechInfo() {
+    return {
+      hasAudio: !!audioUrlFor('토끼'),
+      unlocked: audioUnlocked,
+      src: audioEl ? String(audioEl.currentSrc || audioEl.src || '') : '',
+      rate: audioEl ? audioEl.playbackRate : null,
+      paused: audioEl ? audioEl.paused : null
+    };
   }
 
   // ---------- 토스트·폭죽 ----------
@@ -1371,7 +1470,7 @@
     $: $, $$: $$, esc: esc, icon: icon, shuffle: shuffle, rnd: rnd, pickN: pickN,
     store: store, state: state, sfx: sfx, speak: speak, stopSpeak: stopSpeak,
     toast: toast, confetti: confetti, addStar: addStar, refreshStars: refreshStars,
-    showScreen: showScreen, register: register, HAS_SPEECH: HAS_SPEECH,
+    showScreen: showScreen, register: register, HAS_SPEECH: HAS_SPEECH, speechInfo: speechInfo,
     WORDS: WORDS, WORD_NAMES: WORD_NAMES, wordsOfLevel: wordsOfLevel
   };
 

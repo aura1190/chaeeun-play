@@ -318,7 +318,16 @@
       document.addEventListener('click', unlockOnce, true);
     }
 
-    return { supported: supported, stop: stop, speakSeq: speakSeq, pickVoice: pickVoice, hasAudio: hasAudio, audioUrl: audioUrl };
+    return {
+      supported: supported, stop: stop, speakSeq: speakSeq, pickVoice: pickVoice, hasAudio: hasAudio, audioUrl: audioUrl,
+      info: function () {
+        return {
+          hasAudio: hasAudio(), unlocked: audioUnlocked, playing: !!audioDone,
+          rate: audioEl ? audioEl.playbackRate : null,
+          src: audioEl ? String(audioEl.currentSrc || audioEl.src || '') : ''
+        };
+      }
+    };
   })();
 
   function speakWordSeq(word) {
