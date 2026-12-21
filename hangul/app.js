@@ -329,6 +329,7 @@
   function speak(text, opts) {
     opts = opts || {};
     if (!state.sound || !text) return false;
+    if (typeof document !== 'undefined' && document.hidden) return false;
     var s = String(text);
     var url = audioUrlFor(s);
     var el = url ? getAudioEl() : null;
@@ -640,13 +641,18 @@
     if (isNew) {
       var lvWords = wordsOfLevel(hState.level);
       var done = lvWords.filter(isLearned).length;
-      var key = 'ce_hv_done_' + hState.level;
+      var lvlNow = hState.level;
+      var key = 'ce_hv_done_' + lvlNow;
       if (done === lvWords.length && store.get(key, '0') !== '1') {
         store.set(key, '1');
         confetti($('#wordSpot'));
         sfx.fanfare();
-        setTimeout(function () { speak(hState.level + '단계 낱말을 다 배웠어요! 정말 대단해!', { rate: 0.9 }); }, 420);
-        toast(hState.level + '단계 낱말을 모두 배웠어요! 🎉', 2800);
+        setTimeout(function () {
+          if (state.screen === 'hangul' && hState.tab === 'cards' && hState.level === lvlNow) {
+            speak(lvlNow + '단계 낱말을 다 배웠어요! 정말 대단해!', { rate: 0.9 });
+          }
+        }, 420);
+        toast(lvlNow + '단계 낱말을 모두 배웠어요! 🎉', 2800);
       }
     }
   }
@@ -790,9 +796,10 @@
       return { w: w, options: shuffle([w].concat(others)) };
     });
     hState.quiz = { phase: 'play', qs: qs, idx: 0, score: 0, locked: false };
+    var qRef = hState.quiz;
     renderHangulQuiz($('#hangulBody'));
     setTimeout(function () {
-      if (state.screen === 'hangul' && hState.tab === 'quiz' && hState.quiz && hState.quiz.phase === 'play') speakQuizWord();
+      if (state.screen === 'hangul' && hState.tab === 'quiz' && hState.quiz === qRef && qRef.phase === 'play') speakQuizWord();
     }, 420);
   }
   function speakQuizWord() {
@@ -876,32 +883,44 @@
       setTimeout(function () {
         if (hState.quiz !== q) return;
         q.idx++; q.locked = false;
-        if (q.idx >= q.qs.length) finishHangulQuiz();
-        else {
+        var visible = state.screen === 'hangul' && hState.tab === 'quiz';
+        if (q.idx >= q.qs.length) finishHangulQuiz(visible);
+        else if (visible) {
           renderHangulQuiz($('#hangulBody'));
-          setTimeout(speakQuizWord, 380);
+          setTimeout(function () {
+            if (hState.quiz === q && q.phase === 'play' && state.screen === 'hangul' && hState.tab === 'quiz') speakQuizWord();
+          }, 380);
         }
       }, 1150);
     } else {
       btn.classList.add('wrong');
       btn.disabled = true;
       sfx.wrong();
-      setTimeout(function () { if (hState.quiz === q) speak('다시 한번 잘 들어볼까?', { rate: 0.9 }); }, 300);
-      setTimeout(function () { if (hState.quiz === q && q.phase === 'play') speakQuizWord(); }, 1650);
+      setTimeout(function () {
+        if (hState.quiz === q && state.screen === 'hangul' && hState.tab === 'quiz') speak('다시 한번 잘 들어볼까?', { rate: 0.9 });
+      }, 300);
+      setTimeout(function () {
+        if (hState.quiz === q && q.phase === 'play' && state.screen === 'hangul' && hState.tab === 'quiz') speakQuizWord();
+      }, 1650);
     }
   }
-  function finishHangulQuiz() {
+  function finishHangulQuiz(visible) {
     var q = hState.quiz; if (!q) return;
     q.phase = 'done';
     var best = store.num('ce_hangul_quiz_best', 0);
     if (q.score > best) store.set('ce_hangul_quiz_best', q.score);
+    if (visible === false) return;   // 다른 화면에 있는 동안에는 소리를 내지 않아요 (다시 들어오면 결과 화면이 보여요)
     if (q.score >= 8) {
       confetti($('#hangulBody'));
       sfx.fanfare();
-      setTimeout(function () { speak('와! ' + q.score + '개나 맞혔어요! 정말 대단해!', { rate: 0.88 }); }, 240);
+      setTimeout(function () {
+        if (state.screen === 'hangul' && hState.tab === 'quiz' && hState.quiz === q) speak('와! ' + q.score + '개나 맞혔어요! 정말 대단해!', { rate: 0.88 });
+      }, 240);
     } else {
       sfx.star();
-      setTimeout(function () { speak(q.score + '개 맞혔어요! 잘했어! 한 번 더 해볼까?', { rate: 0.88 }); }, 160);
+      setTimeout(function () {
+        if (state.screen === 'hangul' && hState.tab === 'quiz' && hState.quiz === q) speak(q.score + '개 맞혔어요! 잘했어! 한 번 더 해볼까?', { rate: 0.88 });
+      }, 160);
     }
     renderHangulQuiz($('#hangulBody'));
   }
@@ -1177,6 +1196,7 @@
         speak(['찾았다! 정답!', '맞았어! 멋지다!', '정확해!'][Math.floor(Math.random() * 3)], { rate: 0.95 });
       }
       setTimeout(function () {
+        if (bState.shadow !== st) return;
         st.stage++; st.q = null; st.locked = false;
         if (state.screen === 'brain' && bState.game === 'shadow') renderBrain();
       }, 850);
@@ -1417,12 +1437,14 @@
       var key = 'ce_think_best_L' + bState.level;
       store.set(key, Math.max(store.num(key, 0), st.stage + 1));
       setTimeout(function () {
+        if (bState.think !== st) return;
         st.stage++; st.locked = false;
+        var visible = state.screen === 'brain' && bState.game === 'think';
         if (st.stage >= st.total) {
-          addStar('brain', 2); sfx.fanfare(); confetti($('#brainBody'));
-          speak('생각 톡톡 ' + st.total + '문제를 다 풀었어요! 정말 똑똑해!', { rate: 0.9 });
+          addStar('brain', 2);
+          if (visible) { sfx.fanfare(); confetti($('#brainBody')); speak('생각 톡톡 ' + st.total + '문제를 다 풀었어요! 정말 똑똑해!', { rate: 0.9 }); }
         }
-        if (state.screen === 'brain' && bState.game === 'think') renderBrain();
+        if (visible) renderBrain();
       }, 950);
     } else {
       btn.classList.add('wrong'); sfx.wrong();

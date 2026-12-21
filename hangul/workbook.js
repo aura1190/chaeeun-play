@@ -605,11 +605,11 @@
         requestAnimationFrame(drawJamoLines);
         clearTimeout(jamoTimer);
         jamoTimer = setTimeout(function () {
-          if (CE.state.screen !== 'workbook' || wb.tab !== 'jamo') return;
+          // 화면을 잠깐 나가거나 다른 탭을 봐도 판은 반드시 다음 라운드로 넘어가요
           j.round++;
           if (j.round < j.total) startJamoRound();
-          wb.jamo.locked = false;
-          renderWorkbook();
+          j.locked = false;
+          if (CE.state.screen === 'workbook' && wb.tab === 'jamo') renderWorkbook();
         }, 1800);
       } else {
         renderWorkbook();
@@ -723,8 +723,8 @@
     root.addEventListener('click', function (e) {
       var t;
       if ((t = e.target.closest('[data-wtab]'))) {
-        sfx.tap(); stopSpeak(); clearTimeout(jamoTimer);
-        wb.tab = t.dataset.wtab; wb.jamo.locked = false;
+        sfx.tap(); stopSpeak();
+        wb.tab = t.dataset.wtab;
         if (wb.tab === 'jamo' && (!wb.jamo.pairs || !wb.jamo.pairs.length)) startJamoGame();
         renderWorkbook(); return;
       }

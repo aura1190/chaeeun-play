@@ -153,7 +153,9 @@
     var rt = $('#tokRabbit'), gt = $('#tokGoal');
     [rt, gt].forEach(function (el) { if (el) { el.style.width = tokPct; el.style.height = tokPct; } });
     if (rt) rt.style.transition = 'none';
-    var s = cellCenter(0, 0), e = cellCenter(maze.cols - 1, maze.rows - 1);
+    // 화면을 나갔다 돌아온 경우: 그어 둔 길이 있으면 마지막 위치에서 이어서 시작해요
+    var s = (maze.path.length && maze.lastValid) ? maze.lastValid : cellCenter(0, 0);
+    var e = cellCenter(maze.cols - 1, maze.rows - 1);
     setTok(rt, s.x, s.y); setTok(gt, e.x, e.y);
     if (rt) { void rt.offsetWidth; rt.style.transition = ''; }
     bindMazeCanvas();
@@ -294,6 +296,10 @@
     enter: function () {
       bindMaze();
       if (!maze.walls) makeMaze(maze.level);
+      else if (maze.won) {
+        // 다 통과한 뒤 다시 들어오면 같은 미로를 처음부터 다시 놀 수 있게 정리해요
+        maze.path = []; maze.cur = null; maze.tracing = false; maze.lastValid = null; maze.won = false;
+      }
       renderMazeDom();
     }
   });
@@ -312,7 +318,7 @@
     '</svg>';
   var board = {
     phase: 'setup', size: 12, mode: 'solo',
-    cards: [], matched: {}, first: null, lock: false, turn: 1, scores: { 1: 0, 2: 0 }, attempts: 0, pairs: 0
+    cards: [], matched: {}, first: null, second: null, lock: false, turn: 1, scores: { 1: 0, 2: 0 }, attempts: 0, pairs: 0
   };
   var flipTimer = null;
 
@@ -355,7 +361,8 @@
     var cols = board.size === 6 ? 'cols-3' : 'cols-4';
     var cardsHtml = board.cards.map(function (c, i) {
       var on = !!c.matched;
-      return '<button class="mcard ' + (on ? 'flipped matched' : '') + '" data-card="' + i + '" data-pair-icon="' + esc(c.icon) + '" aria-label="카드 ' + (i + 1) + '"' + (on ? ' disabled' : '') + '>' +
+      var up = on || board.first === i || board.second === i;
+      return '<button class="mcard ' + (on ? 'flipped matched' : (up ? 'flipped' : '')) + '" data-card="' + i + '" data-pair-icon="' + esc(c.icon) + '" aria-label="카드 ' + (i + 1) + '"' + (on ? ' disabled' : '') + '>' +
         '<span class="mcard-in">' +
           '<span class="mface back">' + BACK_SVG + '</span>' +
           '<span class="mface front">' + ICONS[c.icon] + '<span class="mf-name">' + esc(c.icon) + '</span></span>' +
@@ -385,7 +392,7 @@
       deck.push({ icon: ic, matched: false });
     });
     board.cards = shuffle(deck);
-    board.matched = {}; board.first = null; board.lock = false; board.turn = 1;
+    board.matched = {}; board.first = null; board.second = null; board.lock = false; board.turn = 1;
     board.scores = { 1: 0, 2: 0 }; board.attempts = 0;
     board.phase = 'play';
     var old = $('#boardWin'); if (old) old.remove();
@@ -418,10 +425,11 @@
       if (Object.keys(board.matched).length === board.cards.length) finishBoard();
     } else {
       board.lock = true;
+      board.second = idx;
       sfx.wrong();
       flipTimer = setTimeout(function () {
         flipCard(f, false); flipCard(idx, false);
-        board.lock = false; board.first = null;
+        board.lock = false; board.first = null; board.second = null;
         if (board.mode === 'duo') board.turn = board.turn === 1 ? 2 : 1;
         updateBoardHud();
       }, 950);
@@ -458,7 +466,7 @@
       }
       confetti($('#boardGrid'));
       sfx.fanfare();
-      speak(title.replace(/[^\w가-힣\s]/g, '') + '! 정말 재미있었어요!', { rate: 0.92 });
+      speak(title.replace(/[^\w가-힣\s]/g, ' ').replace(/\s+/g, ' ').trim() + '! 정말 재미있었어요!', { rate: 0.92 });
       info = {
         art: art, title: title,
         sub: '채은이 ' + p1 + '점 · 엄마·아빠 ' + p2 + '점',
@@ -496,7 +504,7 @@
       if (e.target.closest('[data-board-setup]')) {
         sfx.tap(); stopSpeak(); clearTimeout(flipTimer);
         var old = $('#boardWin'); if (old) old.remove();
-        board.phase = 'setup'; board.lock = false; renderBoardDom(); return;
+        board.phase = 'setup'; board.lock = false; board.first = null; board.second = null; renderBoardDom(); return;
       }
       if ((t = e.target.closest('[data-board-act]'))) {
         var act = t.dataset.boardAct;
@@ -510,7 +518,9 @@
   CE.register('board', {
     enter: function () {
       bindBoard();
-      if (board.phase === 'done') board.phase = 'setup';
+      if (board.phase === 'done') {
+        board.phase = 'setup'; board.lock = false; board.first = null; board.second = null;
+      }
       var old = $('#boardWin'); if (old) old.remove();
       renderBoardDom();
     }
@@ -521,7 +531,7 @@
   // ======================================================================
   var SKETCH_COLORS = ['#FF5A5F', '#FF9F43', '#FFD93D', '#8BD46B', '#39B97C', '#4FB8F0', '#4D6BE0', '#9B6BFF', '#FF8FB1', '#A9744F', '#3A3238', '#FFFFFF'];
   var SKETCH_SIZES = [5, 12, 22];
-  var sk = { color: '#FF5A5F', sizeIdx: 1, drawing: false, last: null, undo: [], hasInk: false, dpr: 1, scale: 1, inited: false, ctx: null };
+  var sk = { color: '#FF5A5F', sizeIdx: 1, eraser: false, drawing: false, last: null, undo: [], hasInk: false, dpr: 1, scale: 1, inited: false, ctx: null };
 
   function initSketchDom() {
     var body = $('#sketchBody'); if (!body) return;
@@ -541,6 +551,7 @@
             '<button class="size-btn" data-size="0" aria-label="얇게"><span class="size-dot"></span></button>' +
             '<button class="size-btn active" data-size="1" aria-label="보통"><span class="size-dot"></span></button>' +
             '<button class="size-btn" data-size="2" aria-label="굵게"><span class="size-dot"></span></button>' +
+            '<button class="tool-btn" data-sketch-eraser aria-pressed="false">🧽 지우개</button>' +
             '<button class="tool-btn" data-sketch-act="undo">↩ 되돌리기</button>' +
             '<button class="tool-btn" data-sketch-act="clear">🧹 전체 지우기</button>' +
             '<button class="btn primary small" data-sketch-act="save">💾 PNG 저장</button>' +
@@ -561,7 +572,8 @@
       sk.last = pt(e);
       sk.mid = { x: sk.last.x, y: sk.last.y };
       var ctx = sk.ctx;
-      ctx.strokeStyle = sk.color; ctx.fillStyle = sk.color;
+      var drawCol = sk.eraser ? '#FFFFFF' : sk.color;
+      ctx.strokeStyle = drawCol; ctx.fillStyle = drawCol;
       ctx.lineWidth = SKETCH_SIZES[sk.sizeIdx] * sk.scale;
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       ctx.beginPath(); ctx.arc(sk.last.x, sk.last.y, ctx.lineWidth / 2, 0, Math.PI * 2); ctx.fill();
@@ -574,7 +586,7 @@
       e.preventDefault();
       var p = pt(e);
       var ctx = sk.ctx;
-      ctx.strokeStyle = sk.color;
+      ctx.strokeStyle = sk.eraser ? '#FFFFFF' : sk.color;
       ctx.lineWidth = SKETCH_SIZES[sk.sizeIdx] * sk.scale;
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       var mid = { x: (sk.last.x + p.x) / 2, y: (sk.last.y + p.y) / 2 };
@@ -599,7 +611,7 @@
     var nw = Math.round(w * dpr), nh = Math.round(h * dpr);
     if (sk.inited && cv.width === nw && cv.height === nh) return;
     var old = null;
-    if (sk.inited && sk.hasInk && cv.width > 0 && cv.height > 0) {
+    if (sk.inited && cv.width > 0 && cv.height > 0) {
       old = document.createElement('canvas'); old.width = cv.width; old.height = cv.height;
       old.getContext('2d').drawImage(cv, 0, 0);
     }
@@ -661,8 +673,17 @@
     $('#scr-sketch').addEventListener('click', function (e) {
       var t;
       if ((t = e.target.closest('[data-skcolor]'))) {
-        sfx.tick(); sk.color = t.dataset.skcolor;
+        sfx.tick(); sk.color = t.dataset.skcolor; sk.eraser = false;
         $$('#sketchBody .swatch').forEach(function (s) { s.classList.toggle('active', s.dataset.skcolor === sk.color); });
+        var eb0 = $('#sketchBody [data-sketch-eraser]');
+        if (eb0) { eb0.classList.remove('active'); eb0.setAttribute('aria-pressed', 'false'); }
+        return;
+      }
+      if ((t = e.target.closest('[data-sketch-eraser]'))) {
+        sfx.tick(); sk.eraser = !sk.eraser;
+        t.classList.toggle('active', sk.eraser);
+        t.setAttribute('aria-pressed', String(sk.eraser));
+        $$('#sketchBody .swatch').forEach(function (s) { s.classList.toggle('active', !sk.eraser && s.dataset.skcolor === sk.color); });
         return;
       }
       if ((t = e.target.closest('[data-size]'))) {

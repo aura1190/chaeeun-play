@@ -57,6 +57,13 @@
   };
   const readerState = { id: null, page: 0, auto: false, autoToken: 0 };
   const songState = { id: CHANTS.length ? CHANTS[0].id : null, playing: false, line: -1, melodyHandle: null, token: 0 };
+  let quizTimer = null;        // 다음 문제 자동 읽기 예약
+  let quizRetryTimer = null;   // 오답 뒤 다시 듣기 예약
+
+  function clearQuizTimers() {
+    if (quizTimer) { clearTimeout(quizTimer); quizTimer = null; }
+    if (quizRetryTimer) { clearTimeout(quizRetryTimer); quizRetryTimer = null; }
+  }
 
   function rate() { return state.speed === 'slow' ? 0.7 : 1; }
 
@@ -124,6 +131,7 @@
       if (audioUnlocked || audioDone) return;
       const el = getAudioEl();
       if (!el) return;
+      try { if (!el.paused && el.muted) return; } catch (e) {}
       try {
         el.muted = true;
         el.src = SILENT_WAV;
@@ -134,7 +142,11 @@
           audioUnlocked = true;
         }
       } catch (e) {}
-      setTimeout(function () { if (el && !audioDone) { try { el.pause(); } catch (e) {} } }, 140);
+      setTimeout(function () {
+        if (el && !audioDone && String(el.src || '').indexOf('data:') === 0) {
+          try { el.pause(); } catch (e) {}
+        }
+      }, 140);
     }
     function preload(url) {
       if (!url || preloaded[url] || typeof Audio === 'undefined') return;
@@ -515,11 +527,12 @@
     let name = VIEW_NAMES.indexOf(r.name) >= 0 ? r.name : 'home';
     if (name === 'book' && !BOOKS.some(function (b) { return b.id === r.arg; })) name = 'books';
 
-    // 화면을 떠나면 읽던 소리 정리
+    // 화면을 떠나면 읽던 소리와 예약된 타이머 정리
+    clearQuizTimers();
     Speech.stop();
     if (name !== 'songs') stopChant();
     if (name !== 'book') { readerState.auto = false; readerState.autoToken++; }
-    if (name === 'quiz') state.quiz = null;   // 퀴즈는 들어올 때마다 안내 화면부터
+    state.quiz = null;   // 퀴즈는 화면을 오갈 때마다 안내 화면부터
 
     VIEW_NAMES.forEach(function (n) {
       const el = $('#view-' + n);
@@ -647,6 +660,9 @@
   function updatePair(idx) {
     const grid = $('#pairGrid');
     if (!grid) return null;
+    // 다른 짝에 열려 있던 예문/재생 표시는 접어요 (한 번에 한 짝만 펼침)
+    $$('.pair .word.playing', grid).forEach(function (el) { el.classList.remove('playing'); });
+    $$('.pair .ex-bar', grid).forEach(function (el) { if (el.parentNode) el.parentNode.removeChild(el); });
     const old = grid.querySelector('.pair[data-pair="' + idx + '"]');
     if (!old) return null;
     const temp = document.createElement('div');
@@ -809,21 +825,26 @@
   }
 
   function startQuiz() {
+    clearQuizTimers();
     state.quiz = newQuiz(10);
     renderQuiz();
     autoSpeakQuestion();
   }
 
   function autoSpeakQuestion() {
+    clearTimeout(quizTimer);
     const btn = $('#replayBtn');
     if (btn) { btn.classList.remove('pulse'); void btn.offsetWidth; btn.classList.add('pulse'); }
-    setTimeout(function () {
+    const qzRef = state.quiz;
+    quizTimer = setTimeout(function () {
+      quizTimer = null;
       const qz = state.quiz;
-      if (qz && !qz.done && !qz.answered) replayQuizWord();
+      if (qz && qz === qzRef && !qz.done && !qz.answered) replayQuizWord();
     }, 320);
   }
 
   function replayQuizWord() {
+    clearTimeout(quizTimer); quizTimer = null;
     const qz = state.quiz;
     if (!qz || qz.done || qz.answered) return;
     const cur = qz.qs[qz.i];
@@ -837,7 +858,9 @@
   function onQuizPick(btn) {
     const qz = state.quiz;
     if (!qz || qz.done || qz.answered) return;
-    const cur = qz.qs[qz.i];
+    clearTimeout(quizRetryTimer); quizRetryTimer = null;
+    const curIndex = qz.i;
+    const cur = qz.qs[curIndex];
     const opt = cur.options[Number(btn.dataset.opt)];
     if (!opt) return;
 
@@ -882,9 +905,10 @@
       if (tb) tb.classList.add('reveal');
     }
     Speech.stop();
-    setTimeout(function () {
+    quizRetryTimer = setTimeout(function () {
+      quizRetryTimer = null;
       const q2 = state.quiz;
-      if (q2 && !q2.done && !q2.answered) replayQuizWord();
+      if (q2 && q2 === qz && !q2.done && !q2.answered && qz.i === curIndex) replayQuizWord();
     }, 450);
   }
 
@@ -899,6 +923,8 @@
   function quizNext() {
     const qz = state.quiz;
     if (!qz || !qz.answered) return;
+    clearQuizTimers();
+    Speech.stop();
     qz.i++;
     qz.tries = 0;
     qz.answered = false;
@@ -1024,7 +1050,7 @@
   }
 
   function markBookProgress(book, page) {
-    if (page > 0) lsSet(K.bookPage(book.id), page);
+    lsSet(K.bookPage(book.id), page);
     if (page >= book.pages.length - 1 && lsGet(K.book(book.id)) !== '1') {
       lsSet(K.book(book.id), '1');
       lsSet(K.bookPage(book.id), page);
@@ -1237,7 +1263,7 @@
 
   function pickChant(id) {
     if (!findChant(id)) return;
-    if (songState.playing) stopChant();
+    stopChant();   // 전체 읽기든 한 줄 듣기든 이전 소리를 먼저 멈춰요
     songState.id = id;
     songState.line = -1;
     renderSongs();
@@ -1294,6 +1320,15 @@
     const app = $('#app');
     if (app) app.addEventListener('click', onClick);
     if (typeof window !== 'undefined') window.addEventListener('hashchange', render);
+    if (typeof document !== 'undefined' && document.addEventListener) {
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) return;
+        clearQuizTimers();
+        Speech.stop();
+        if (songState.playing || songState.melodyHandle) stopChant();
+        if (readerState.auto) { readerState.auto = false; readerState.autoToken++; updateReaderButtons(); }
+      });
+    }
     render();
   }
 
