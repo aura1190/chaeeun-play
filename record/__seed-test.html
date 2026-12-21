@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<title>record studio seed test (temporary)</title>
+</head>
+<body>
+<pre id="out">seeding...</pre>
+<script>
+(function () {
+  var out = document.getElementById('out');
+  function log(s) { out.textContent += '\n' + s; }
+
+  function makeWav(freq, seconds, sampleRate) {
+    var n = Math.floor(seconds * sampleRate);
+    var buf = new ArrayBuffer(44 + n * 2);
+    var dv = new DataView(buf);
+    function ws(o, s) { for (var i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); }
+    ws(0, 'RIFF'); dv.setUint32(4, 36 + n * 2, true); ws(8, 'WAVE'); ws(12, 'fmt ');
+    dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+    dv.setUint32(24, sampleRate, true); dv.setUint32(28, sampleRate * 2, true);
+    dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); ws(36, 'data'); dv.setUint32(40, n * 2, true);
+    for (var i = 0; i < n; i++) {
+      var s = Math.sin(2 * Math.PI * freq * i / sampleRate) * 0.2;
+      dv.setInt16(44 + i * 2, Math.round(s * 32767), true);
+    }
+    return new Blob([buf], { type: 'audio/wav' });
+  }
+
+  var req = indexedDB.open('chaeeun-record-studio', 1);
+  req.onupgradeneeded = function () {
+    var db = req.result;
+    if (!db.objectStoreNames.contains('recordings')) db.createObjectStore('recordings', { keyPath: 'id' });
+  };
+  req.onerror = function () { log('ERROR open: ' + req.error); };
+  req.onsuccess = function () {
+    var db = req.result;
+    var b1 = makeWav(440, 0.8, 8000);
+    var b2 = makeWav(660, 0.6, 8000);
+    var now = new Date().toISOString();
+    var recs = [
+      { id: 'hangul|ko-KR|토끼', app: 'hangul', lang: 'ko-KR', text: '토끼', targetFile: 'hangul/audio/ko-5bf65270e5.mp3', recordedFile: 'recordings/hangul/ko-5bf65270e5.wav', mimeType: 'audio/wav', size: b1.size, duration: 0.8, updatedAt: now, blob: b1 },
+      { id: 'english|en-US|Great job!', app: 'english', lang: 'en-US', text: 'Great job!', targetFile: 'english/audio/en-9148d2894b.mp3', recordedFile: 'recordings/english/en-9148d2894b.wav', mimeType: 'audio/wav', size: b2.size, duration: 0.6, updatedAt: now, blob: b2 }
+    ];
+    var tx = db.transaction('recordings', 'readwrite');
+    var st = tx.objectStore('recordings');
+    recs.forEach(function (r) { st.put(r); });
+    tx.oncomplete = function () { db.close(); log('SEEDED ' + recs.length + ' sizes=' + b1.size + ',' + b2.size); document.title = 'SEEDED'; };
+    tx.onerror = function () { log('ERROR put: ' + tx.error); };
+  };
+})();
+</script>
+</body>
+</html>
