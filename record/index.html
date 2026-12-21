@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFF5E0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="아빠 목소리 녹음실" />
+  <meta name="application-name" content="아빠 목소리 녹음실" />
+  <title>아빠 목소리 녹음실 · 채은이 놀이방</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="../hangul/icon-192.png" />
+  <link rel="apple-touch-icon" href="../hangul/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" />
+  <style>
+    :root {
+      --oat: #FFF5E0;
+      --oat-deep: #FBE7C8;
+      --ink: #3A1B05;
+      --ink-soft: #7A5A3C;
+      --ink-faint: #9A836B;
+      --card: #FFFFFF;
+      --orange: #F2842B;
+      --orange-deep: #C65F12;
+      --green: #3E9B5A;
+      --green-deep: #2A7442;
+      --red: #E53935;
+      --red-deep: #B71C1C;
+      --display: Jua, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      --body: "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    [hidden] { display: none !important; }
+    html, body { margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: var(--body);
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 6%, rgba(255, 157, 185, .26), transparent 34%),
+        radial-gradient(circle at 88% 10%, rgba(143, 211, 168, .28), transparent 36%),
+        radial-gradient(circle at 50% 108%, rgba(255, 211, 78, .20), transparent 42%),
+        linear-gradient(180deg, #FFF9EE 0%, var(--oat) 55%, var(--oat-deep) 100%);
+      background-attachment: fixed;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: calc(14px + env(safe-area-inset-top)) 16px calc(112px + env(safe-area-inset-bottom));
+      overflow-x: hidden;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      box-shadow: 0 3px 0 rgba(160, 118, 66, .18), 0 8px 18px rgba(120, 84, 40, .08);
+      color: var(--ink);
+      text-decoration: none;
+      font-family: var(--display);
+      font-size: 15px;
+      white-space: nowrap;
+    }
+    .back-link:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(160, 118, 66, .18); }
+    .top-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .8);
+      color: #B84A12;
+      font-family: var(--display);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .hero { text-align: center; padding: 2px 4px 0; }
+    .hero h1 {
+      margin: 4px 0 8px;
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: clamp(26px, 5.6vw, 42px);
+      line-height: 1.15;
+      letter-spacing: -.01em;
+      word-break: keep-all;
+    }
+    .hero p {
+      margin: 0 auto;
+      max-width: 680px;
+      color: var(--ink-soft);
+      font-size: clamp(13px, 2.2vw, 16px);
+      font-weight: 500;
+      line-height: 1.55;
+      word-break: keep-all;
+    }
+    .notice {
+      background: linear-gradient(135deg, #FFF8E7 0%, #FFEFF4 100%);
+      border: 2px dashed #F0B98C;
+      border-radius: 20px;
+      padding: 13px 16px;
+      font-size: clamp(13px, 2vw, 15px);
+      line-height: 1.6;
+      color: var(--ink);
+      word-break: keep-all;
+      text-align: center;
+    }
+    .notice b { color: #B84A12; }
+    .mic-alert, .load-error {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      background: #FFE9E7;
+      border: 2px solid #F5A6A0;
+      color: #8E1F1A;
+      border-radius: 18px;
+      padding: 13px 14px;
+      font-size: 14px;
+      line-height: 1.55;
+      word-break: keep-all;
+    }
+    .mic-alert .alert-ico, .load-error .alert-ico { flex: none; font-size: 18px; line-height: 1.3; }
+    .mic-alert p, .load-error p { margin: 0; flex: 1; min-width: 0; }
+    .alert-close {
+      flex: none;
+      min-width: 40px;
+      min-height: 40px;
+      border: none;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .7);
+      color: #8E1F1A;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .retry-btn {
+      margin-top: 8px;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 18px;
+      min-height: 44px;
+      background: #FFFFFF;
+      color: #8E1F1A;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(142, 31, 26, .18);
+    }
+    .panel {
+      background: rgba(255, 255, 255, .84);
+      border: 2px solid #FFFFFF;
+      border-radius: 26px;
+      padding: clamp(14px, 2.6vw, 20px);
+      box-shadow: 0 7px 0 rgba(160, 118, 66, .12), 0 16px 30px rgba(120, 84, 40, .08);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .progress-row { display: flex; flex-direction: column; gap: 7px; }
+    .progress-text {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: clamp(14px, 2.4vw, 16px);
+      font-weight: 500;
+      color: var(--ink-soft);
+    }
+    .progress-text b { font-family: var(--display); font-weight: 400; font-size: 1.25em; color: var(--ink); }
+    .progress-text .pct { font-weight: 700; color: #2A7442; }
+    .progress-bar {
+      height: 12px;
+      border-radius: 999px;
+      background: #F1E3CC;
+      overflow: hidden;
+    }
+    .progress-bar > span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #8FD3A8 0%, #3E9B5A 100%);
+      transition: width .25s ease;
+    }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab {
+      flex: 1 1 96px;
+      min-width: 0;
+      min-height: 48px;
+      padding: 10px 8px;
+      border: 2px solid transparent;
+      border-radius: 16px;
+      background: #FFF6E8;
+      color: #7A5A3C;
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: clamp(12.5px, 3.3vw, 15px);
+      line-height: 1.25;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .tab .cnt { font-size: .86em; opacity: .82; }
+    .tab.active {
+      background: linear-gradient(180deg, #FFB35C 0%, #F2842B 100%);
+      border-color: #F2842B;
+      color: #FFFFFF;
+      box-shadow: 0 3px 0 var(--orange-deep);
+    }
+    .tools { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+    .search {
+      flex: 1 1 200px;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #FFFFFF;
+      border: 2px solid #EAD8BF;
+      border-radius: 16px;
+      padding: 0 12px;
+      min-height: 46px;
+    }
+    .search-ico { flex: none; font-size: 15px; opacity: .7; }
+    .search input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--body);
+      font-size: 15px;
+      padding: 10px 0;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .search input::placeholder { color: var(--ink-faint); }
+    .toggle-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      min-height: 44px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 2px solid #E8D5BA;
+      background: #FFFFFF;
+      color: #7A5A3C;
+      font-family: var(--body);
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    #toggleUndone[aria-pressed="true"] {
+      background: #FFEBD2;
+      border-color: var(--orange);
+      color: #8A3C05;
+    }
+    #toggleDone[aria-pressed="true"] {
+      background: #DFF3E4;
+      border-color: var(--green);
+      color: #1E7D45;
+    }
+    .list-info { font-size: 13px; color: var(--ink-soft); font-weight: 500; word-break: keep-all; }
+
+    .cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 720px) {
+      .cards { grid-template-columns: 1fr 1fr; gap: 14px; }
+    }
+    @media (min-width: 1120px) {
+      .cards { grid-template-columns: 1fr 1fr 1fr; }
+    }
+    .card {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding: 15px 15px 14px;
+      background: var(--card);
+      border: 2px solid rgba(255, 255, 255, .9);
+      border-radius: 22px;
+      box-shadow: 0 4px 0 rgba(160, 118, 66, .14), 0 10px 20px rgba(120, 84, 40, .08);
+    }
+    .card.has-rec { border-color: #BFE4CB; }
+    .card.recording {
+      border-color: #FF8A80;
+      background: #FFF8F7;
+      box-shadow: 0 0 0 4px rgba(229, 57, 53, .12), 0 10px 22px rgba(120, 84, 40, .10);
+    }
+    .card-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px 4px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+    .lang-badge.ko { background: #FFE1EC; color: #B23A63; }
+    .lang-badge.en { background: #DDF3E4; color: #1F7A44; }
+    .app-badge { background: #FFF3D6; color: #96601B; }
+    .status-badge { background: #F5EEE3; color: #8B7460; margin-left: auto; }
+    .status-badge.done { background: #DFF3E4; color: #1E7D45; }
+    .status-badge.rec { background: #FFE5E3; color: #C62828; }
+    .pulse-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--red);
+      animation: pulse 1s ease-out infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(229, 57, 53, .55); }
+      70% { box-shadow: 0 0 0 9px rgba(229, 57, 53, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(229, 57, 53, 0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pulse-dot { animation: none; }
+      .progress-bar > span { transition: none; }
+    }
+    .card-text {
+      margin: 0;
+      font-family: var(--body);
+      font-weight: 700;
+      font-size: clamp(18px, 2.5vw, 21px);
+      line-height: 1.38;
+      color: var(--ink);
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    .card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; }
+    .card-file {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-faint);
+      background: #FBF4E8;
+      padding: 4px 8px;
+      border-radius: 8px;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      word-break: break-all;
+    }
+    .card-rec-info { font-size: 12px; font-weight: 700; color: #1E7D45; white-space: nowrap; }
+    .card-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: auto; padding-top: 3px; }
+    .btn {
+      flex: 1 1 auto;
+      min-height: 44px;
+      padding: 9px 12px;
+      border: none;
+      border-radius: 14px;
+      font-family: var(--body);
+      font-weight: 700;
+      font-size: 14px;
+      line-height: 1.25;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .btn:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
+    .btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+    .btn-listen { background: #FFF1DC; color: #8A4B12; box-shadow: 0 3px 0 #E8C79B; }
+    .btn-record { background: var(--orange); color: #FFFFFF; box-shadow: 0 3px 0 var(--orange-deep); }
+    .btn-stop { background: var(--red); color: #FFFFFF; box-shadow: 0 3px 0 var(--red-deep); }
+    .btn-mine { background: var(--green); color: #FFFFFF; box-shadow: 0 3px 0 var(--green-deep); }
+    .btn-del { flex: 0 1 auto; background: #F3ECE2; color: #8A6A55; box-shadow: 0 3px 0 #DCCDBB; }
+    .btn-mine.playing, .btn-listen.playing { filter: brightness(.96); }
+
+    .empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+      padding: 30px 18px;
+      background: rgba(255, 255, 255, .72);
+      border: 2px dashed #E8D5BA;
+      border-radius: 22px;
+      color: var(--ink-soft);
+      font-size: 14.5px;
+      font-weight: 500;
+      word-break: keep-all;
+    }
+    .load-more-wrap { display: flex; justify-content: center; padding: 4px 0 6px; }
+    .load-more {
+      min-height: 46px;
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: 2px solid #E8D5BA;
+      background: #FFFFFF;
+      color: #7A5A3C;
+      font-family: var(--body);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      padding: 20px 14px calc(12px + env(safe-area-inset-bottom));
+      background: linear-gradient(180deg, rgba(255, 245, 224, 0) 0%, rgba(255, 245, 224, .95) 46%, var(--oat-deep) 100%);
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .dock-inner {
+      width: 100%;
+      max-width: 640px;
+      display: flex;
+      justify-content: center;
+      pointer-events: auto;
+    }
+    .export-btn {
+      width: 100%;
+      min-height: 54px;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #FFB35C 0%, #F2842B 100%);
+      color: #FFFFFF;
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: clamp(15px, 4vw, 19px);
+      line-height: 1.25;
+      cursor: pointer;
+      box-shadow: 0 5px 0 var(--orange-deep), 0 12px 24px rgba(120, 84, 40, .20);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .export-btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 var(--orange-deep); }
+    .export-btn:disabled { opacity: .65; cursor: wait; }
+    .export-btn.is-empty { background: linear-gradient(180deg, #D8C7AE 0%, #C3AF93 100%); box-shadow: 0 5px 0 #A08A6C; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(100px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 70;
+      max-width: calc(100vw - 32px);
+      padding: 11px 18px;
+      border-radius: 999px;
+      background: rgba(58, 27, 5, .92);
+      color: #FFF7E8;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, .22);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease;
+      word-break: keep-all;
+    }
+    .toast.show { opacity: 1; }
+
+    a:focus-visible, button:focus-visible, input:focus-visible {
+      outline: 3px solid #F2842B;
+      outline-offset: 2px;
+    }
+    @media (max-width: 400px) {
+      body { padding-left: 12px; padding-right: 12px; }
+      .card { padding: 13px 13px 12px; }
+      .btn { font-size: 13px; padding: 9px 9px; }
+    }
+  </style>
+</head>
+<body data-ready="0">
+  <main class="wrap">
+    <header class="topbar">
+      <a class="back-link" href="../" aria-label="전체 놀이방으로 돌아가기">🏠 전체 놀이방</a>
+      <span class="top-badge">🎙️ 부모용 · 채은이 놀이방</span>
+    </header>
+
+    <section class="hero">
+      <h1>아빠 목소리 녹음실</h1>
+      <p>문장을 보고 그대로 녹음해 주세요. 아빠 목소리로 채은이 놀이방의 소리를 바꿔 드려요!</p>
+    </section>
+
+    <section class="notice" aria-label="안내">
+      🎧 녹음 완료 후 <b>📦 ZIP으로 내보내</b> 피클에게 보내주시면 앱에 바로 반영해 드립니다.
+    </section>
+
+    <div id="micAlert" class="mic-alert" role="alert" hidden>
+      <span class="alert-ico" aria-hidden="true">⚠️</span>
+      <p id="micAlertText"></p>
+      <button type="button" id="micAlertClose" class="alert-close" aria-label="안내 닫기">✕</button>
+    </div>
+
+    <div id="loadError" class="load-error" role="alert" hidden>
+      <span class="alert-ico" aria-hidden="true">⚠️</span>
+      <div style="flex:1; min-width:0;">
+        <p id="loadErrorText">문장 목록을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.</p>
+        <button type="button" id="retryBtn" class="retry-btn">🔄 다시 불러오기</button>
+      </div>
+    </div>
+
+    <section class="panel" aria-label="녹음 현황과 필터">
+      <div class="progress-row">
+        <div class="progress-text">
+          <span>녹음 완료 <b id="doneCount">0</b> / 전체 <span id="totalCount">-</span></span>
+          <span class="pct" id="donePct">(0%)</span>
+        </div>
+        <div class="progress-bar" role="progressbar" aria-label="전체 녹음 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+          <span id="progressFill"></span>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="문장 분류">
+        <button type="button" class="tab active" role="tab" aria-selected="true" data-tab="core" id="tabCore">⭐ 핵심 추천 <span class="cnt" id="cnt-core"></span></button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="hangul" id="tabHangul">🐰 한글 전체 <span class="cnt" id="cnt-hangul"></span></button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="english" id="tabEnglish">🥕 영어 전체 <span class="cnt" id="cnt-english"></span></button>
+      </div>
+
+      <div class="tools">
+        <label class="search" for="searchInput">
+          <span class="search-ico" aria-hidden="true">🔍</span>
+          <input id="searchInput" type="search" placeholder="문장 검색 (예: 토끼, happy)" autocomplete="off" enterkeyhint="search" aria-label="문장 검색" />
+        </label>
+        <div class="toggle-row">
+          <button type="button" class="chip" id="toggleUndone" aria-pressed="false">미녹음만 보기</button>
+          <button type="button" class="chip" id="toggleDone" aria-pressed="false">녹음 완료만 보기</button>
+        </div>
+      </div>
+
+      <div class="list-info" id="listInfo" aria-live="polite">문장 목록을 불러오는 중...</div>
+    </section>
+
+    <section id="cards" class="cards" aria-label="녹음할 문장 목록"></section>
+
+    <div id="emptyState" class="empty" hidden>
+      <span aria-hidden="true" style="font-size:32px;">🐣</span>
+      <span id="emptyText">조건에 맞는 문장이 없어요. 검색어나 필터를 바꿔 보세요.</span>
+      <button type="button" class="chip" id="emptyReset">필터 초기화</button>
+    </div>
+
+    <div id="loadMoreWrap" class="load-more-wrap" hidden>
+      <button type="button" class="load-more" id="loadMoreBtn">더 보기</button>
+    </div>
+  </main>
+
+  <div class="dock">
+    <div class="dock-inner">
+      <button type="button" id="exportBtn" class="export-btn is-empty">
+        <span id="exportIdle">📦 녹음 파일 ZIP 내보내기 (<span id="exportCount">0</span>개)</span>
+        <span id="exportBusy" hidden>📦 ZIP 만드는 중...</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    var PAGE_SIZE = 48;
+    var MAX_RECORD_SEC = 30;
+    var MIN_RECORD_SEC = 0.3;
+    var DB_NAME = 'chaeeun-record-studio';
+    var DB_VERSION = 1;
+    var STORE = 'recordings';
+
+    /* ⭐ 핵심 추천: 자주 쓰는 칭찬 멘트 + 한글 대표 낱말 + 영어 인사/반대말 (48개) */
+    var CORE_SPEC = [
+      ['hangul', 'ko-KR', '와! 정답이야!'],
+      ['hangul', 'ko-KR', '정답! 정말 좋아!'],
+      ['hangul', 'ko-KR', '최고야! 정답!'],
+      ['hangul', 'ko-KR', '맞았어! 멋지다!'],
+      ['hangul', 'ko-KR', '찾았다! 정답!'],
+      ['hangul', 'ko-KR', '정확해!'],
+      ['hangul', 'ko-KR', '다 찾았어요! 정말 재미있었어요!'],
+      ['hangul', 'ko-KR', '채은이 우승! 정말 재미있었어요!'],
+      ['hangul', 'ko-KR', '아 잘 썼어요! 정말 멋져!'],
+      ['hangul', 'ko-KR', '1단계 낱말을 다 배웠어요! 정말 대단해!'],
+      ['hangul', 'ko-KR', '기억력이 정말 좋아!'],
+      ['hangul', 'ko-KR', '다시 한번 잘 들어볼까?'],
+      ['hangul', 'ko-KR', '토끼'],
+      ['hangul', 'ko-KR', '사자'],
+      ['hangul', 'ko-KR', '나비'],
+      ['hangul', 'ko-KR', '사과'],
+      ['hangul', 'ko-KR', '딸기'],
+      ['hangul', 'ko-KR', '수박'],
+      ['hangul', 'ko-KR', '해'],
+      ['hangul', 'ko-KR', '달'],
+      ['hangul', 'ko-KR', '별'],
+      ['hangul', 'ko-KR', '꽃'],
+      ['hangul', 'ko-KR', '나무'],
+      ['hangul', 'ko-KR', '강아지'],
+      ['hangul', 'ko-KR', '고양이'],
+      ['hangul', 'ko-KR', '코끼리'],
+      ['hangul', 'ko-KR', '기린'],
+      ['hangul', 'ko-KR', '자동차'],
+      ['hangul', 'ko-KR', '비행기'],
+      ['hangul', 'ko-KR', '엄마'],
+      ['hangul', 'ko-KR', '아빠'],
+      ['hangul', 'ko-KR', '아이스크림'],
+      ['english', 'en-US', 'Great job!'],
+      ['english', 'en-US', 'Good try!'],
+      ['english', 'en-US', 'big'],
+      ['english', 'en-US', 'small'],
+      ['english', 'en-US', 'happy'],
+      ['english', 'en-US', 'sad'],
+      ['english', 'en-US', 'hot'],
+      ['english', 'en-US', 'cold'],
+      ['english', 'en-US', 'fast'],
+      ['english', 'en-US', 'slow'],
+      ['english', 'en-US', 'up'],
+      ['english', 'en-US', 'down'],
+      ['english', 'en-US', 'open'],
+      ['english', 'en-US', 'close'],
+      ['english', 'en-US', 'day'],
+      ['english', 'en-US', 'night']
+    ];
+
+    var TAB_NAMES = { core: '⭐ 핵심 추천', hangul: '🐰 한글 전체', english: '🥕 영어 전체' };
+
+    function $(sel, root) { return (root || document).querySelector(sel); }
+    function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+    var el = {
+      micAlert: $('#micAlert'), micAlertText: $('#micAlertText'), micAlertClose: $('#micAlertClose'),
+      loadError: $('#loadError'), loadErrorText: $('#loadErrorText'), retryBtn: $('#retryBtn'),
+      doneCount: $('#doneCount'), totalCount: $('#totalCount'), donePct: $('#donePct'),
+      progressBar: $('#progressBar'), progressFill: $('#progressFill'),
+      tabs: $$('.tab'),
+      searchInput: $('#searchInput'), toggleUndone: $('#toggleUndone'), toggleDone: $('#toggleDone'),
+      listInfo: $('#listInfo'), cards: $('#cards'), emptyState: $('#emptyState'), emptyText: $('#emptyText'), emptyReset: $('#emptyReset'),
+      loadMoreWrap: $('#loadMoreWrap'), loadMoreBtn: $('#loadMoreBtn'),
+      exportBtn: $('#exportBtn'), exportIdle: $('#exportIdle'), exportBusy: $('#exportBusy'), exportCount: $('#exportCount'),
+      toast: $('#toast'),
+      cntCore: $('#cnt-core'), cntHangul: $('#cnt-hangul'), cntEnglish: $('#cnt-english')
+    };
+
+    var ITEMS = [];
+    var itemById = new Map();
+    var CORE_IDS = [];
+    var recordings = new Map(); // id -> record {id, app, lang, text, targetFile, recordedFile, mimeType, size, duration, updatedAt, blob}
+
+    var activeTab = 'core';
+    var statusFilter = 'all'; // 'all' | 'undone' | 'done'
+    var searchQuery = '';
+    var currentFiltered = [];
+    var shownLimit = PAGE_SIZE;
+    var exporting = false;
+    var activeRec = null;
+    var playback = { audio: null, kind: null, idx: null, url: null };
+    var toastTimer = null;
+
+    /* ---------------- helpers ---------------- */
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, function (c) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+      });
+    }
+    function pad2(n) { return (n < 10 ? '0' : '') + n; }
+    function fmtSec(sec) { return (Math.round((sec || 0) * 10) / 10).toFixed(1); }
+    function fmtBytes(n) {
+      if (!n) return '0B';
+      if (n < 1024) return n + 'B';
+      if (n < 1024 * 1024) return (n / 1024).toFixed(1) + 'KB';
+      return (n / 1024 / 1024).toFixed(2) + 'MB';
+    }
+    function langLabel(lang) {
+      return (lang || '').toLowerCase().indexOf('en') === 0 ? 'English' : '한국어';
+    }
+
+    function toast(msg) {
+      el.toast.textContent = msg;
+      el.toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { el.toast.classList.remove('show'); }, 2800);
+    }
+    function showMicAlert(msg) {
+      el.micAlertText.textContent = msg;
+      el.micAlert.hidden = false;
+      try { el.micAlert.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+    }
+    function hideMicAlert() { el.micAlert.hidden = true; }
+
+    /* ---------------- manifest loading ---------------- */
+
+    function loadScript(src) {
+      return new Promise(function (resolve, reject) {
+        var s = document.createElement('script');
+        s.src = src;
+        s.async = false;
+        s.onload = function () { s.remove(); resolve(); };
+        s.onerror = function () { s.remove(); reject(new Error('스크립트를 불러오지 못했어요: ' + src)); };
+        document.head.appendChild(s);
+      });
+    }
+
+    function makeItem(app, lang, text, file) {
+      var rel = String(file).replace(/^\.?\//, '');       // audio/ko-xxxx.mp3
+      var base = rel.split('/').pop();                    // ko-xxxx.mp3
+      var stem = base.replace(/\.[^.]+$/, '');            // ko-xxxx
+      return {
+        id: app + '|' + lang + '|' + text,
+        app: app,
+        lang: lang,
+        text: text,
+        targetFile: app + '/' + rel,                      // hangul/audio/ko-xxxx.mp3
+        stem: stem,
+        audioUrl: '../' + app + '/' + rel,
+        idx: -1
+      };
+    }
+
+    function buildItems(hangul, english) {
+      var items = [];
+      var sources = [['hangul', hangul], ['english', english]];
+      sources.forEach(function (pair) {
+        var app = pair[0], data = pair[1] || {};
+        Object.keys(data).forEach(function (lang) {
+          var map = data[lang] || {};
+          Object.keys(map).forEach(function (text) {
+            items.push(makeItem(app, lang, text, map[text]));
+          });
+        });
+      });
+      return items;
+    }
+
+    function loadManifests() {
+      return loadScript('../hangul/audio/manifest.js').then(function () {
+        var hangul = window.CE_AUDIO || {};
+        window.CE_AUDIO = undefined;
+        return loadScript('../english/audio/manifest.js').then(function () {
+          var english = window.CE_AUDIO || {};
+          return { hangul: hangul, english: english };
+        });
+      });
+    }
+
+    /* ---------------- IndexedDB ---------------- */
+
+    var dbPromise = null;
+
+    function openDB() {
+      if (dbPromise) return dbPromise;
+      dbPromise = new Promise(function (resolve, reject) {
+        if (!('indexedDB' in window)) { reject(new Error('이 브라우저는 IndexedDB를 지원하지 않아요.')); return; }
+        var req;
+        try { req = indexedDB.open(DB_NAME, DB_VERSION); } catch (e) { reject(e); return; }
+        req.onupgradeneeded = function () {
+          var db = req.result;
+          if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'id' });
+        };
+        req.onsuccess = function () { resolve(req.result); };
+        req.onerror = function () { reject(req.error || new Error('IndexedDB를 열지 못했어요.')); };
+        req.onblocked = function () { reject(new Error('IndexedDB가 다른 탭에서 사용 중이에요.')); };
+      });
+      dbPromise.catch(function () { dbPromise = null; });
+      return dbPromise;
+    }
+
+    function dbGetAll() {
+      return openDB().then(function (db) {
+        return new Promise(function (resolve, reject) {
+          var tx = db.transaction(STORE, 'readonly');
+          var rq = tx.objectStore(STORE).getAll();
+          rq.onsuccess = function () { resolve(rq.result || []); };
+          rq.onerror = function () { reject(rq.error); };
+        });
+      });
+    }
+
+    function dbPut(rec) {
+      return openDB().then(function (db) {
+        return new Promise(function (resolve, reject) {
+          var tx = db.transaction(STORE, 'readwrite');
+          tx.objectStore(STORE).put(rec);
+          tx.oncomplete = function () { resolve(); };
+          tx.onerror = function () { reject(tx.error); };
+          tx.onabort = function () { reject(tx.error || new Error('저장이 취소됐어요.')); };
+        });
+      });
+    }
+
+    function dbDelete(id) {
+      return openDB().then(function (db) {
+        return new Promise(function (resolve, reject) {
+          var tx = db.transaction(STORE, 'readwrite');
+          tx.objectStore(STORE).delete(id);
+          tx.oncomplete = function () { resolve(); };
+          tx.onerror = function () { reject(tx.error); };
+          tx.onabort = function () { reject(tx.error || new Error('삭제가 취소됐어요.')); };
+        });
+      });
+    }
+
+    /* ---------------- rendering ---------------- */
+
+    function computeFiltered() {
+      var arr;
+      if (activeTab === 'core') {
+        arr = CORE_IDS.map(function (id) { return itemById.get(id); }).filter(Boolean);
+      } else {
+        arr = ITEMS.filter(function (it) { return it.app === activeTab; });
+      }
+      if (statusFilter === 'undone') arr = arr.filter(function (it) { return !recordings.has(it.id); });
+      else if (statusFilter === 'done') arr = arr.filter(function (it) { return recordings.has(it.id); });
+      if (searchQuery) {
+        var q = searchQuery;
+        arr = arr.filter(function (it) {
+          var appKo = it.app === 'hangul' ? '한글' : '영어';
+          var langKo = langLabel(it.lang) === 'English' ? 'english' : '한국어';
+          var hay = (it.text + ' ' + it.targetFile + ' ' + it.lang + ' ' + it.app + ' ' + appKo + ' ' + langKo).toLowerCase();
+          return hay.indexOf(q) !== -1;
+        });
+      }
+      return arr;
+    }
+
+    function buildCardHTML(item) {
+      var idx = item.idx;
+      var rec = recordings.get(item.id);
+      var isRec = !!(activeRec && activeRec.idx === idx);
+      var isPlayingExisting = playback.kind === 'existing' && playback.idx === idx;
+      var isPlayingMine = playback.kind === 'mine' && playback.idx === idx;
+      var langCls = langLabel(item.lang) === 'English' ? 'en' : 'ko';
+      var appLabel = item.app === 'hangul' ? '🐰 한글' : '🥕 영어';
+      var classes = ['card'];
+      if (rec && !isRec) classes.push('has-rec');
+      if (isRec) classes.push('recording');
+
+      var status;
+      if (isRec) status = '<span class="status-badge rec"><span class="pulse-dot" aria-hidden="true"></span>녹음 중 <b class="rec-time">0.0</b>초</span>';
+      else if (rec) status = '<span class="status-badge done">✓ 녹음 완료</span>';
+      else status = '<span class="status-badge">미녹음</span>';
+
+      var dis = isRec ? ' disabled' : '';
+      var recBtnLabel = isRec ? '⏹️ 멈추기' : (rec ? '🎙️ 다시 녹음' : '🎙️ 녹음하기');
+      var recBtnCls = isRec ? 'btn btn-record btn-stop' : 'btn btn-record';
+      var listenLabel = isPlayingExisting ? '⏹️ 정지' : '🔊 기존 소리';
+      var mineBtn = '';
+      if (rec) {
+        mineBtn =
+          '<button type="button" class="btn btn-mine' + (isPlayingMine ? ' playing' : '') + '" data-act="mine"' + dis + '>' +
+          (isPlayingMine ? '⏹️ 정지' : '▶️ 내 목소리') + '</button>' +
+          '<button type="button" class="btn btn-del" data-act="delete"' + dis + '>🗑️ 삭제</button>';
+      }
+      var recInfo = (rec && !isRec)
+        ? '<span class="card-rec-info">✓ ' + fmtSec(rec.duration) + '초 · ' + fmtBytes(rec.size) + '</span>'
+        : '';
+
+      return '' +
+        '<article class="' + classes.join(' ') + '" data-idx="' + idx + '" data-app="' + esc(item.app) + '" data-lang="' + esc(item.lang) + '" data-recorded="' + (rec ? '1' : '0') + '">' +
+          '<div class="card-top">' +
+            '<span class="badge lang-badge ' + langCls + '">' + langLabel(item.lang) + '</span>' +
+            '<span class="badge app-badge">' + appLabel + '</span>' +
+            status +
+          '</div>' +
+          '<p class="card-text">' + esc(item.text) + '</p>' +
+          '<div class="card-meta">' +
+            '<span class="card-file" title="대상 파일">📄 ' + esc(item.targetFile) + '</span>' +
+            recInfo +
+          '</div>' +
+          '<div class="card-actions">' +
+            '<button type="button" class="btn btn-listen' + (isPlayingExisting ? ' playing' : '') + '" data-act="listen"' + dis + '>' + listenLabel + '</button>' +
+            '<button type="button" class="' + recBtnCls + '" data-act="record">' + recBtnLabel + '</button>' +
+            mineBtn +
+          '</div>' +
+        '</article>';
+    }
+
+    function refreshCard(idx) {
+      var oldCard = el.cards.querySelector('.card[data-idx="' + idx + '"]');
+      if (!oldCard) return;
+      var item = ITEMS[idx];
+      if (!item) return;
+      var tpl = document.createElement('template');
+      tpl.innerHTML = buildCardHTML(item).trim();
+      var node = tpl.content.firstElementChild;
+      if (node && oldCard.parentNode) oldCard.parentNode.replaceChild(node, oldCard);
+    }
+
+    function renderStats() {
+      var total = ITEMS.length;
+      var done = recordings.size;
+      var pct = total ? Math.round(done / total * 100) : 0;
+      el.doneCount.textContent = String(done);
+      el.totalCount.textContent = String(total);
+      el.donePct.textContent = '(' + pct + '%)';
+      el.progressFill.style.width = pct + '%';
+      el.progressBar.setAttribute('aria-valuenow', String(pct));
+      el.exportCount.textContent = String(done);
+      el.exportBtn.classList.toggle('is-empty', done === 0);
+      var nHangul = 0, nEnglish = 0;
+      ITEMS.forEach(function (it) { if (it.app === 'hangul') nHangul++; else nEnglish++; });
+      el.cntCore.textContent = '(' + CORE_IDS.length + ')';
+      el.cntHangul.textContent = '(' + nHangul + ')';
+      el.cntEnglish.textContent = '(' + nEnglish + ')';
+      el.toggleUndone.setAttribute('aria-pressed', String(statusFilter === 'undone'));
+      el.toggleDone.setAttribute('aria-pressed', String(statusFilter === 'done'));
+      el.tabs.forEach(function (t) {
+        var on = t.dataset.tab === activeTab;
+        t.classList.toggle('active', on);
+        t.setAttribute('aria-selected', String(on));
+      });
+      document.body.dataset.totalItems = String(total);
+      document.body.dataset.recordedItems = String(done);
+    }
+
+    function renderList(reset) {
+      currentFiltered = computeFiltered();
+      if (reset) shownLimit = PAGE_SIZE;
+      var view = currentFiltered.slice(0, shownLimit);
+      var html = '';
+      for (var i = 0; i < view.length; i++) html += buildCardHTML(view[i]);
+      el.cards.innerHTML = html;
+
+      var totalFiltered = currentFiltered.length;
+      var shown = view.length;
+      var remain = totalFiltered - shown;
+
+      if (remain > 0) {
+        el.loadMoreWrap.hidden = false;
+        el.loadMoreBtn.textContent = '더 보기 (남은 ' + remain + '개)';
+      } else {
+        el.loadMoreWrap.hidden = true;
+      }
+
+      el.emptyState.hidden = totalFiltered !== 0;
+      if (totalFiltered === 0) {
+        if (searchQuery) el.emptyText.textContent = "'" + searchQuery + "' 에 맞는 문장이 없어요. 다른 검색어를 입력해 보세요.";
+        else if (statusFilter === 'done') el.emptyText.textContent = '아직 녹음 완료한 문장이 없어요. 문장을 하나 녹음해 보세요!';
+        else if (statusFilter === 'undone') el.emptyText.textContent = '이 분류의 문장을 모두 녹음했어요! 정말 대단해요!';
+        else el.emptyText.textContent = '조건에 맞는 문장이 없어요. 검색어나 필터를 바꿔 보세요.';
+      }
+
+      var info = TAB_NAMES[activeTab] + ' · 총 ' + totalFiltered + '개 (' + shown + '개 표시 중)';
+      if (statusFilter === 'undone') info += ' · 미녹음만';
+      if (statusFilter === 'done') info += ' · 녹음 완료만';
+      if (searchQuery) info += " · '" + searchQuery + "' 검색";
+      el.listInfo.textContent = info;
+
+      bindInfiniteScroll();
+    }
+
+    var observer = null;
+    function bindInfiniteScroll() {
+      if (!('IntersectionObserver' in window)) return;
+      if (observer) observer.disconnect();
+      if (el.loadMoreWrap.hidden) return;
+      observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting && !el.loadMoreWrap.hidden && currentFiltered.length > shownLimit) {
+            shownLimit += PAGE_SIZE;
+            renderList(false);
+          }
+        });
+      }, { rootMargin: '600px 0px' });
+      observer.observe(el.loadMoreWrap);
+    }
+
+    /* ---------------- playback ---------------- */
+
+    function clearPlaybackState() {
+      if (playback.audio) { try { playback.audio.pause(); } catch (e) {} }
+      if (playback.url) { try { URL.revokeObjectURL(playback.url); } catch (e) {} }
+      var prevIdx = playback.idx;
+      playback.audio = null; playback.kind = null; playback.idx = null; playback.url = null;
+      if (prevIdx !== null && prevIdx !== undefined) refreshCard(prevIdx);
+    }
+
+    function startPlayback(kind, idx, url, isObjectUrl) {
+      if (activeRec) { toast('녹음 중에는 재생할 수 없어요. 먼저 멈춰 주세요.'); return; }
+      if (playback.kind === kind && playback.idx === idx) { clearPlaybackState(); return; }
+      clearPlaybackState();
+      var audio = new Audio(url);
+      playback.audio = audio; playback.kind = kind; playback.idx = idx;
+      playback.url = isObjectUrl ? url : null;
+      var failMsg = kind === 'existing' ? '기존 소리를 불러오지 못했어요.' : '녹음된 목소리를 재생하지 못했어요.';
+      var finish = function () {
+        if (playback.audio !== audio) return;
+        playback.audio = null; playback.kind = null; playback.idx = null;
+        if (playback.url) { try { URL.revokeObjectURL(playback.url); } catch (e) {} playback.url = null; }
+        refreshCard(idx);
+      };
+      audio.addEventListener('ended', finish);
+      audio.addEventListener('error', function () { finish(); toast(failMsg); });
+      refreshCard(idx);
+      var p;
+      try { p = audio.play(); } catch (e) { finish(); toast(failMsg); return; }
+      if (p && p.catch) {
+        p.catch(function () { finish(); toast(failMsg + ' 기기 소리 설정을 확인해 주세요.'); });
+      }
+    }
+
+    function togglePlayExisting(idx) {
+      var item = ITEMS[idx];
+      if (!item) return;
+      startPlayback('existing', idx, item.audioUrl, false);
+    }
+
+    function togglePlayMine(idx) {
+      var item = ITEMS[idx];
+      if (!item) return;
+      var rec = recordings.get(item.id);
+      if (!rec || !rec.blob) return;
+      var url = URL.createObjectURL(rec.blob);
+      startPlayback('mine', idx, url, true);
+    }
+
+    /* ---------------- recording ---------------- */
+
+    function isIOS() {
+      var ua = navigator.userAgent || '';
+      if (/iPad|iPhone|iPod/.test(ua)) return true;
+      if (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) return true;
+      return false;
+    }
+
+    function pickMimeType() {
+      if (typeof window.MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') return '';
+      var ios = isIOS();
+      var candidates = ios
+        ? ['audio/mp4', 'audio/mp4;codecs=mp4a.40.2', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus']
+        : ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/mp4;codecs=mp4a.40.2', 'audio/ogg;codecs=opus', 'audio/ogg'];
+      for (var i = 0; i < candidates.length; i++) {
+        try { if (MediaRecorder.isTypeSupported(candidates[i])) return candidates[i]; } catch (e) {}
+      }
+      return '';
+    }
+
+    function extFromMime(m) {
+      m = String(m || '').toLowerCase();
+      if (m.indexOf('mp4') !== -1) return 'm4a';
+      if (m.indexOf('mpeg') !== -1) return 'mp3';
+      if (m.indexOf('ogg') !== -1) return 'ogg';
+      if (m.indexOf('wav') !== -1) return 'wav';
+      if (m.indexOf('webm') !== -1) return 'webm';
+      return 'webm';
+    }
+
+    function isRecordingSupported() {
+      return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof window.MediaRecorder !== 'undefined');
+    }
+
+    function describeMicError(err) {
+      var name = (err && err.name) || '';
+      if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError') {
+        return '마이크 권한이 거부되었어요. 주소창의 자물쇠(또는 브라우저 사이트 설정)에서 마이크를 "허용"으로 바꾼 뒤 다시 눌러 주세요.';
+      }
+      if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+        return '마이크를 찾을 수 없어요. 기기에 마이크가 연결되어 있는지 확인한 뒤 다시 시도해 주세요.';
+      }
+      if (name === 'NotReadableError' || name === 'TrackStartError') {
+        return '마이크를 지금 사용할 수 없어요. 다른 앱이 마이크를 쓰고 있다면 잠시 닫고 다시 시도해 주세요.';
+      }
+      if (name === 'OverconstrainedError' || name === 'ConstraintNotSatisfiedError') {
+        return '요청한 마이크 설정을 기기가 지원하지 않아요. 다른 마이크나 브라우저에서 시도해 주세요.';
+      }
+      if (name === 'AbortError') {
+        return '마이크 시작이 중단되었어요. 다시 한번 눌러 주세요.';
+      }
+      return '마이크를 시작하지 못했어요' + (name ? ' (' + name + ')' : '') + '. 브라우저 설정을 확인한 뒤 다시 시도해 주세요.';
+    }
+
+    function tickRecording() {
+      if (!activeRec) return;
+      var sec = Math.min(MAX_RECORD_SEC, (performance.now() - activeRec.startedAt) / 1000);
+      var card = el.cards.querySelector('.card[data-idx="' + activeRec.idx + '"]');
+      var timeEl = card ? card.querySelector('.rec-time') : null;
+      if (timeEl) timeEl.textContent = fmtSec(sec);
+    }
+
+    function handleRecordClick(idx) {
+      if (activeRec && activeRec.idx === idx) { stopActiveRecording(); return; }
+      if (!isRecordingSupported()) {
+        showMicAlert('이 브라우저에서는 녹음 기능을 사용할 수 없어요. 최신 사파리(아이폰·아이패드)나 크롬(안드로이드)에서 열어 주세요.');
+        return;
+      }
+      if (activeRec) stopActiveRecording();
+      startRecording(idx);
+    }
+
+    function startRecording(idx) {
+      var item = ITEMS[idx];
+      if (!item) return;
+      clearPlaybackState();
+      hideMicAlert();
+
+      var constraints = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } };
+      navigator.mediaDevices.getUserMedia(constraints).catch(function (err) {
+        if (err && (err.name === 'OverconstrainedError' || err.name === 'TypeError')) {
+          return navigator.mediaDevices.getUserMedia({ audio: true });
+        }
+        throw err;
+      }).then(function (stream) {
+        var mime = pickMimeType();
+        var recorder = null;
+        try {
+          recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+        } catch (e1) {
+          try {
+            recorder = new MediaRecorder(stream);
+          } catch (e2) {
+            try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e3) {}
+            showMicAlert('녹음을 시작하지 못했어요. 브라우저를 최신 버전으로 업데이트하거나 다른 브라우저에서 다시 시도해 주세요.');
+            return;
+          }
+        }
+        var rec = {
+          idx: idx, item: item, recorder: recorder, stream: stream, chunks: [],
+          startedAt: performance.now(), stoppedAt: null,
+          mimeType: recorder.mimeType || mime || '',
+          timer: null, limitTimer: null, done: false
+        };
+        recorder.ondataavailable = function (e) {
+          if (e.data && e.data.size > 0) rec.chunks.push(e.data);
+        };
+        recorder.onerror = function (e) {
+          console.warn('MediaRecorder error', e);
+          showMicAlert('녹음 중에 문제가 생겼어요. 다시 시도해 주세요.');
+        };
+        recorder.onstop = function () { finalizeRecording(rec); };
+        try {
+          recorder.start();
+        } catch (eStart) {
+          try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (eStop) {}
+          showMicAlert('녹음을 시작하지 못했어요. 다시 시도해 주세요.');
+          return;
+        }
+        activeRec = rec;
+        rec.timer = setInterval(tickRecording, 100);
+        rec.limitTimer = setTimeout(function () {
+          if (activeRec === rec) {
+            toast('녹음은 최대 30초까지 저장돼요.');
+            stopActiveRecording();
+          }
+        }, MAX_RECORD_SEC * 1000);
+        refreshCard(idx);
+      }).catch(function (err) {
+        console.warn('getUserMedia failed', err);
+        showMicAlert(describeMicError(err));
+      });
+    }
+
+    function stopActiveRecording() {
+      var rec = activeRec;
+      if (!rec) return;
+      activeRec = null;
+      clearInterval(rec.timer);
+      clearTimeout(rec.limitTimer);
+      rec.stoppedAt = performance.now();
+      refreshCard(rec.idx);
+      try {
+        if (rec.recorder.state !== 'inactive') rec.recorder.stop();
+        else finalizeRecording(rec);
+      } catch (e) {
+        finalizeRecording(rec);
+      }
+    }
+
+    function finalizeRecording(rec) {
+      if (rec.done) return;
+      rec.done = true;
+      try { rec.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} }); } catch (e) {}
+
+      var stoppedAt = rec.stoppedAt || performance.now();
+      var duration = Math.max(0, (stoppedAt - rec.startedAt) / 1000);
+      var rawType = rec.mimeType || rec.recorder.mimeType || (rec.chunks[0] && rec.chunks[0].type) || 'audio/webm';
+      var blobType = String(rawType).split(';')[0].trim() || 'audio/webm';
+      var blob = new Blob(rec.chunks, { type: blobType });
+
+      if (duration < MIN_RECORD_SEC || blob.size === 0) {
+        toast('너무 짧아서 저장하지 않았어요. 문장을 다 읽고 멈춰 주세요.');
+        refreshCard(rec.idx);
+        return;
+      }
+
+      var item = rec.item;
+      var ext = extFromMime(rawType);
+      var record = {
+        id: item.id,
+        app: item.app,
+        lang: item.lang,
+        text: item.text,
+        targetFile: item.targetFile,
+        recordedFile: 'recordings/' + item.app + '/' + item.stem + '.' + ext,
+        mimeType: rawType,
+        size: blob.size,
+        duration: Math.round(duration * 10) / 10,
+        updatedAt: new Date().toISOString(),
+        blob: blob
+      };
+
+      dbPut(record).then(function () {
+        recordings.set(record.id, record);
+        toast('✓ 저장됐어요 (' + fmtSec(record.duration) + '초)');
+        renderStats();
+        renderList(false);
+      }).catch(function (err) {
+        console.error('IndexedDB put failed', err);
+        showMicAlert('녹음은 됐지만 저장에 실패했어요. 시크릿(비공개) 모드가 아닌지, 저장 공간이 남아 있는지 확인해 주세요.');
+        refreshCard(rec.idx);
+      });
+    }
+
+    function deleteRecording(idx) {
+      var item = ITEMS[idx];
+      if (!item) return;
+      var rec = recordings.get(item.id);
+      if (!rec) return;
+      if (activeRec && activeRec.idx === idx) { toast('녹음 중에는 삭제할 수 없어요. 먼저 멈춰 주세요.'); return; }
+      var ok = false;
+      try { ok = window.confirm('이 녹음을 삭제할까요?'); } catch (e) { ok = false; }
+      if (!ok) return;
+      if (playback.idx === idx) clearPlaybackState();
+      dbDelete(item.id).then(function () {
+        recordings.delete(item.id);
+        toast('🗑️ 녹음을 삭제했어요.');
+        renderStats();
+        renderList(false);
+      }).catch(function (err) {
+        console.error('IndexedDB delete failed', err);
+        toast('삭제하지 못했어요. 다시 시도해 주세요.');
+      });
+    }
+
+    /* ---------------- ZIP (STORE, no compression) ---------------- */
+
+    var CRC_TABLE = (function () {
+      var t = new Uint32Array(256);
+      for (var n = 0; n < 256; n++) {
+        var c = n;
+        for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        t[n] = c >>> 0;
+      }
+      return t;
+    })();
+
+    function crc32(u8) {
+      var c = 0xFFFFFFFF;
+      for (var i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+      return (c ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function dosDateTime(d) {
+      var y = d.getFullYear();
+      if (y < 1980) y = 1980;
+      var time = ((d.getHours() & 0x1F) << 11) | ((d.getMinutes() & 0x3F) << 5) | ((Math.floor(d.getSeconds() / 2)) & 0x1F);
+      var date = (((y - 1980) & 0x7F) << 9) | (((d.getMonth() + 1) & 0x0F) << 5) | (d.getDate() & 0x1F);
+      return { time: time, date: date };
+    }
+
+    function buildZip(files) {
+      var enc = new TextEncoder();
+      var dt = dosDateTime(new Date());
+      var parts = [];
+      var central = [];
+      var offset = 0;
+
+      for (var i = 0; i < files.length; i++) {
+        var f = files[i];
+        var nameBytes = enc.encode(f.name);
+        var data = f.data;
+        var crc = crc32(data);
+        var size = data.length;
+
+        var local = new Uint8Array(30 + nameBytes.length);
+        var dv = new DataView(local.buffer);
+        dv.setUint32(0, 0x04034b50, true);   // local file header signature
+        dv.setUint16(4, 20, true);            // version needed (2.0)
+        dv.setUint16(6, 0x0800, true);        // UTF-8 file name flag
+        dv.setUint16(8, 0, true);             // compression method: 0 = store
+        dv.setUint16(10, dt.time, true);
+        dv.setUint16(12, dt.date, true);
+        dv.setUint32(14, crc, true);
+        dv.setUint32(18, size, true);         // compressed size
+        dv.setUint32(22, size, true);         // uncompressed size
+        dv.setUint16(26, nameBytes.length, true);
+        dv.setUint16(28, 0, true);            // extra length
+        local.set(nameBytes, 30);
+        parts.push(local, data);
+
+        var cd = new Uint8Array(46 + nameBytes.length);
+        var cdv = new DataView(cd.buffer);
+        cdv.setUint32(0, 0x02014b50, true);   // central directory signature
+        cdv.setUint16(4, 20, true);           // version made by
+        cdv.setUint16(6, 20, true);           // version needed
+        cdv.setUint16(8, 0x0800, true);       // flags
+        cdv.setUint16(10, 0, true);           // method: store
+        cdv.setUint16(12, dt.time, true);
+        cdv.setUint16(14, dt.date, true);
+        cdv.setUint32(16, crc, true);
+        cdv.setUint32(20, size, true);
+        cdv.setUint32(24, size, true);
+        cdv.setUint16(28, nameBytes.length, true);
+        cdv.setUint16(30, 0, true);           // extra length
+        cdv.setUint16(32, 0, true);           // comment length
+        cdv.setUint16(34, 0, true);           // disk number start
+        cdv.setUint16(36, 0, true);           // internal attributes
+        cdv.setUint32(38, 0, true);           // external attributes
+        cdv.setUint32(42, offset, true);      // offset of local header
+        cd.set(nameBytes, 46);
+        central.push(cd);
+
+        offset += local.length + size;
+      }
+
+      var cdSize = 0;
+      for (var j = 0; j < central.length; j++) cdSize += central[j].length;
+
+      var eocd = new Uint8Array(22);
+      var edv = new DataView(eocd.buffer);
+      edv.setUint32(0, 0x06054b50, true);     // end of central directory signature
+      edv.setUint16(4, 0, true);              // number of this disk
+      edv.setUint16(6, 0, true);              // disk with start of central directory
+      edv.setUint16(8, central.length, true); // entries on this disk
+      edv.setUint16(10, central.length, true);// total entries
+      edv.setUint32(12, cdSize, true);        // size of central directory
+      edv.setUint32(16, offset, true);        // offset of central directory
+      edv.setUint16(20, 0, true);             // comment length
+
+      return new Blob(parts.concat(central, [eocd]), { type: 'application/zip' });
+    }
+
+    function blobToUint8(blob) {
+      if (blob.arrayBuffer) {
+        return blob.arrayBuffer().then(function (ab) { return new Uint8Array(ab); });
+      }
+      return new Promise(function (resolve, reject) {
+        var fr = new FileReader();
+        fr.onload = function () { resolve(new Uint8Array(fr.result)); };
+        fr.onerror = function () { reject(fr.error); };
+        fr.readAsArrayBuffer(blob);
+      });
+    }
+
+    function zipFileName(d) {
+      return 'chaeeun-dad-voice-recordings-' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '-' + pad2(d.getHours()) + pad2(d.getMinutes()) + '.zip';
+    }
+
+    function setExportBusy(busy) {
+      exporting = busy;
+      el.exportBtn.disabled = busy;
+      el.exportIdle.hidden = busy;
+      el.exportBusy.hidden = !busy;
+    }
+
+    function exportZip() {
+      if (exporting) return;
+      var recs = ITEMS.filter(function (it) { return recordings.has(it.id); }).map(function (it) { return recordings.get(it.id); });
+      if (!recs.length) {
+        toast('아직 녹음한 문장이 없어요. 하나 녹음하고 내보내 보세요!');
+        return;
+      }
+      setExportBusy(true);
+      var enc = new TextEncoder();
+      var manifest = {
+        app: 'chaeeun-play',
+        page: 'https://aura1190.github.io/chaeeun-play/record/',
+        generatedAt: new Date().toISOString(),
+        total: recs.length,
+        recordings: []
+      };
+      var files = [];
+      var chain = Promise.resolve();
+      recs.forEach(function (r) {
+        chain = chain.then(function () {
+          return blobToUint8(r.blob).then(function (data) {
+            files.push({ name: r.recordedFile, data: data });
+            manifest.recordings.push({
+              app: r.app,
+              lang: r.lang,
+              text: r.text,
+              targetFile: r.targetFile,
+              recordedFile: r.recordedFile,
+              mimeType: r.mimeType,
+              size: r.size,
+              duration: r.duration,
+              updatedAt: r.updatedAt
+            });
+          });
+        });
+      });
+      chain.then(function () {
+        files.unshift({ name: 'manifest.json', data: enc.encode(JSON.stringify(manifest, null, 2)) });
+        var zipBlob = buildZip(files);
+        var name = zipFileName(new Date());
+        var url = URL.createObjectURL(zipBlob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = name;
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 120000);
+        toast('📦 ' + name + ' (' + recs.length + '개) 내보내기 시작!');
+        setExportBusy(false);
+      }).catch(function (err) {
+        console.error('ZIP export failed', err);
+        toast('ZIP을 만들지 못했어요: ' + ((err && err.message) || err));
+        setExportBusy(false);
+      });
+    }
+
+    /* ---------------- events ---------------- */
+
+    function bindEvents() {
+      el.tabs.forEach(function (t) {
+        t.addEventListener('click', function () {
+          var tab = t.dataset.tab;
+          if (tab === activeTab) return;
+          activeTab = tab;
+          renderStats();
+          renderList(true);
+        });
+      });
+
+      el.searchInput.addEventListener('input', function () {
+        searchQuery = el.searchInput.value.trim().toLowerCase();
+        renderList(true);
+      });
+
+      el.toggleUndone.addEventListener('click', function () {
+        statusFilter = statusFilter === 'undone' ? 'all' : 'undone';
+        renderStats();
+        renderList(true);
+      });
+
+      el.toggleDone.addEventListener('click', function () {
+        statusFilter = statusFilter === 'done' ? 'all' : 'done';
+        renderStats();
+        renderList(true);
+      });
+
+      el.emptyReset.addEventListener('click', function () {
+        statusFilter = 'all';
+        searchQuery = '';
+        el.searchInput.value = '';
+        renderStats();
+        renderList(true);
+      });
+
+      el.loadMoreBtn.addEventListener('click', function () {
+        shownLimit += PAGE_SIZE;
+        renderList(false);
+      });
+
+      el.cards.addEventListener('click', function (ev) {
+        var btn = ev.target && ev.target.closest ? ev.target.closest('button[data-act]') : null;
+        if (!btn || btn.disabled) return;
+        var card = btn.closest('.card');
+        if (!card) return;
+        var idx = parseInt(card.dataset.idx, 10);
+        if (isNaN(idx)) return;
+        var act = btn.dataset.act;
+        if (act === 'record') handleRecordClick(idx);
+        else if (act === 'listen') togglePlayExisting(idx);
+        else if (act === 'mine') togglePlayMine(idx);
+        else if (act === 'delete') deleteRecording(idx);
+      });
+
+      el.exportBtn.addEventListener('click', exportZip);
+      el.micAlertClose.addEventListener('click', hideMicAlert);
+      el.retryBtn.addEventListener('click', function () { window.location.reload(); });
+    }
+
+    /* ---------------- init ---------------- */
+
+    function init() {
+      bindEvents();
+
+      if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+        showMicAlert('마이크는 https(보안 연결) 주소에서만 사용할 수 있어요. GitHub Pages 주소로 열어 주세요.');
+      } else if (!isRecordingSupported()) {
+        showMicAlert('이 브라우저에서는 녹음 기능을 사용할 수 없어요. 최신 사파리(아이폰·아이패드)나 크롬(안드로이드)에서 열어 주세요.');
+      }
+
+      loadManifests().then(function (data) {
+        ITEMS = buildItems(data.hangul, data.english);
+        if (!ITEMS.length) throw new Error('문장 목록이 비어 있어요.');
+
+        ITEMS.forEach(function (it, i) {
+          it.idx = i;
+          itemById.set(it.id, it);
+        });
+
+        CORE_IDS = CORE_SPEC.map(function (s) { return s[0] + '|' + s[1] + '|' + s[2]; }).filter(function (id) {
+          return itemById.has(id);
+        });
+
+        return dbGetAll().then(function (saved) {
+          (saved || []).forEach(function (r) {
+            if (r && r.id && r.blob && itemById.has(r.id)) recordings.set(r.id, r);
+          });
+        }).catch(function (err) {
+          console.warn('저장된 녹음을 불러오지 못했어요', err);
+        });
+      }).then(function () {
+        renderStats();
+        renderList(true);
+        window.CE_RECORD_STUDIO = {
+          get total() { return ITEMS.length; },
+          get recorded() { return recordings.size; },
+          get filtered() { return currentFiltered.length; },
+          get rendered() { return el.cards.children.length; },
+          get tab() { return activeTab; },
+          get status() { return statusFilter; },
+          get search() { return searchQuery; },
+          get mime() { return pickMimeType(); },
+          get supportsRecording() { return isRecordingSupported(); },
+          get recordedFiles() { return Array.from(recordings.values()).map(function (r) { return r.recordedFile; }); }
+        };
+        document.body.dataset.ready = '1';
+      }).catch(function (err) {
+        console.error('초기화 실패', err);
+        el.loadError.hidden = false;
+        el.loadErrorText.textContent = '문장 목록을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.';
+        el.listInfo.textContent = '문장 목록을 불러오지 못했어요.';
+        document.body.dataset.ready = 'error';
+      });
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+  })();
+  </script>
+</body>
+</html>
